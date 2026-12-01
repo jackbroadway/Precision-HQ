@@ -1,21 +1,32 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-// Root navigator. Welcome, Sign up, Onboarding and Chat are full screens on a
-// stack; the (tabs) group holds Swipe, Matches and Profile with a bottom tab bar.
+import { AppProvider } from '@/lib/store';
+import { colors } from '@/lib/theme';
+
+const theme = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.accent, text: colors.text, border: colors.border },
+};
+
+// Root navigator. Welcome, Sign up, Onboarding and Chat are full screens;
+// the (tabs) group holds Swipe, Matches and Profile with the bottom tab bar.
 export default function RootLayout() {
-  const scheme = useColorScheme();
   return (
-    <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="sign-up" options={{ headerShown: true, title: 'Sign up', headerBackTitle: 'Back' }} />
-        <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
-        <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
-        <Stack.Screen name="chat/[matchId]" options={{ headerShown: true, title: 'Chat', headerBackTitle: 'Matches' }} />
-      </Stack>
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
+      <AppProvider>
+        <ThemeProvider value={theme}>
+          <StatusBar style="light" />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="sign-up" />
+            <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="(tabs)" options={{ gestureEnabled: false, animation: 'fade' }} />
+            <Stack.Screen name="chat/[matchId]" />
+          </Stack>
+        </ThemeProvider>
+      </AppProvider>
+    </GestureHandlerRootView>
   );
 }

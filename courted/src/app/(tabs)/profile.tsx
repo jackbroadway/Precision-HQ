@@ -1,14 +1,178 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { useState } from 'react';
 
-import { Button } from '@/components/button';
-import { Screen } from '@/components/screen';
+import { Chip } from '@/components/chip';
+import { Icon, type IconName } from '@/components/icon';
+import { IconButton } from '@/components/icon-button';
+import { Screen, SectionLabel } from '@/components/screen';
+import { tap } from '@/lib/haptics';
+import { BOTTOM_INSET } from '@/lib/layout';
+import { levelLabel, LOCATIONS } from '@/lib/mock-data';
+import { inTownLabel } from '@/lib/smart';
+import { useApp } from '@/lib/store';
+import { colors, radius, spacing, type } from '@/lib/theme';
+import type { MyProfile } from '@/types/models';
 
-// Placeholder. Real version: edit profile, photos, level, "In town until"
-// date, next location, plus sign out.
+/** Smart nudges: what would get this person more matches. */
+function profileStrength(me: MyProfile) {
+  const checks: { done: boolean; tip: string }[] = [
+    { done: me.name.length > 1 && me.name !== 'You', tip: 'Add your name' },
+    { done: me.bio.length >= 40, tip: 'Write a longer bio, people read it' },
+    { done: me.homeClubs.length >= 2, tip: 'Add a second home club for more matches' },
+    { done: me.availability.length >= 3, tip: 'Add more free slots so we can suggest games' },
+    { done: !!me.nextStop, tip: 'Add your next stop to meet people before you land' },
+    { done: false, tip: 'Verify with a selfie to get the blue tick' },
+  ];
+  const done = checks.filter((c) => c.done).length;
+  return { pct: Math.round((done / checks.length) * 100), next: checks.find((c) => !c.done)?.tip };
+}
+
 export default function ProfileScreen() {
+  const { state } = useApp();
+  const me = state.me;
+  const [push, setPush] = useState(true);
+  const strength = profileStrength(me);
+  const name = me.name === 'You' ? 'Your name' : me.name;
+
   return (
-    <Screen title="Profile" subtitle="Your photos, padel level and where you're playing next.">
-      <Button label="Sign out" variant="secondary" onPress={() => router.replace('/')} />
+    <Screen
+      title="Profile"
+      right={<IconButton icon="edit" label="Edit profile" onPress={() => router.push('/onboarding')} />}
+      scroll>
+      <View style={styles.card}>
+        <LinearGradient colors={['#2B3A10', '#14161A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <View style={styles.cardTop}>
+          <View style={styles.avatar}><Text style={styles.avatarText}>{name.charAt(0)}</Text></View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.name}>{name}</Text>
+            <View style={styles.locRow}>
+              <Icon name="pin" size={14} color={colors.accent} />
+              <Text style={styles.loc}>{LOCATIONS[me.location].name}</Text>
+            </View>
+          </View>
+        </View>
+        <View style={styles.tags}>
+          {me.level ? <Chip tone="accent" icon="level" label={levelLabel(me.level)} /> : null}
+          <Chip tone="glass" icon="plane" label={inTownLabel(me.inTownUntil)} />
+        </View>
+        {me.bio ? <Text style={styles.bio}>{me.bio}</Text> : null}
+      </View>
+
+      <View style={styles.strength}>
+        <View style={styles.strengthHead}>
+          <Text style={styles.strengthTitle}>Profile strength</Text>
+          <Text style={styles.strengthPct}>{strength.pct}%</Text>
+        </View>
+        <View style={styles.track}><View style={[styles.fill, { width: `${strength.pct}%` }]} /></View>
+        {strength.next ? (
+          <View style={styles.tipRow}>
+            <Icon name="sparkles" size={13} color={colors.accent} />
+            <Text style={styles.tip}>{strength.next}</Text>
+          </View>
+        ) : null}
+      </View>
+
+      <View style={styles.stats}>
+        <Stat value={Object.values(state.swiped).filter((v) => v === 'like').length} label="Likes sent" />
+        <Stat value={state.matches.length} label="Matches" />
+        <Stat
+          value={Object.values(state.messages).flat().filter((m) => m.kind === 'game' && m.game.status === 'accepted').length}
+          label="Games booked"
+        />
+      </View>
+
+      <SectionLabel>Padel</SectionLabel>
+      <Group>
+        <Row icon="level" label="Level" value={me.level ? levelLabel(me.level) : 'Not set'} />
+        <Row icon="court" label="Home clubs" value={me.homeClubs.join(', ') || 'None yet'} />
+        <Row icon="clock" label="Free to play" value={`${me.availability.length} slots a week`} last />
+      </Group>
+
+      <SectionLabel>Travel</SectionLabel>
+      <Group>
+        <Row icon="pin" label="Playing in" value={LOCATIONS[me.location].name} />
+        <Row icon="calendar" label="In town" value={inTownLabel(me.inTownUntil)} />
+        <Row icon="plane" label="Next stop" value={me.nextStop || 'Add one'} last />
+      </Group>
+
+      <SectionLabel>Safety</SectionLabel>
+      <Group>
+        <Row icon="verified" label="Selfie verification" value="Coming soon" onPress={() => Alert.alert('Coming soon', 'Verified profiles get a blue tick and more matches.')} />
+        <Row icon="shield" label="Blocked" value={`${state.blocked.length}`} last />
+      </Group>
+
+      <SectionLabel>Settings</SectionLabel>
+      <Group>
+        <View style={styles.row}>
+          <Icon name="bell" size={18} color={colors.textMuted} />
+          <Text style={styles.rowLabel}>Notifications</Text>
+          <Switch value={push} onValueChange={setPush} trackColor={{ true: colors.accent, false: colors.surfaceRaised }} thumbColor="#fff" />
+        </View>
+        <Row icon="logout" label="Sign out" danger onPress={() => router.replace('/')} last />
+      </Group>
+
+      <Text style={styles.footer}>Courted · made for padel people</Text>
+      <View style={{ height: BOTTOM_INSET }} />
     </Screen>
   );
 }
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statNum}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+function Group({ children }: { children: React.ReactNode }) {
+  return <View style={styles.group}>{children}</View>;
+}
+
+function Row({ icon, label, value, onPress, danger, last }: {
+  icon: IconName; label: string; value?: string; onPress?: () => void; danger?: boolean; last?: boolean;
+}) {
+  const content = (
+    <View style={[styles.row, !last && styles.rowBorder]}>
+      <Icon name={icon} size={18} color={danger ? colors.pass : colors.textMuted} />
+      <Text style={[styles.rowLabel, danger && { color: colors.pass }]}>{label}</Text>
+      {value ? <Text style={styles.rowValue} numberOfLines={1}>{value}</Text> : null}
+      {onPress ? <Icon name="chevron" size={14} color={colors.textFaint} /> : null}
+    </View>
+  );
+  if (!onPress) return content;
+  return <Pressable onPress={() => { tap(); onPress(); }} style={({ pressed }) => pressed && { opacity: 0.6 }}>{content}</Pressable>;
+}
+
+const styles = StyleSheet.create({
+  card: { borderRadius: radius.xl, overflow: 'hidden', padding: spacing.xl, gap: spacing.lg, borderWidth: 1, borderColor: colors.border },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 32, fontWeight: '900', color: colors.onAccent },
+  name: { ...type.title, color: colors.text },
+  locRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  loc: { ...type.small, color: colors.textMuted },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  bio: { ...type.body, color: colors.text },
+  strength: { marginTop: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: spacing.sm },
+  strengthHead: { flexDirection: 'row', justifyContent: 'space-between' },
+  strengthTitle: { ...type.bodyStrong, color: colors.text },
+  strengthPct: { ...type.bodyStrong, color: colors.accent },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.surfaceRaised, overflow: 'hidden' },
+  fill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
+  tipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tip: { ...type.small, color: colors.textMuted, flex: 1 },
+  stats: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
+  stat: { flex: 1, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
+  statNum: { ...type.title, color: colors.text },
+  statLabel: { ...type.small, color: colors.textMuted, textAlign: 'center' },
+  group: { borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg },
+  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  rowLabel: { ...type.bodyStrong, color: colors.text, flex: 1 },
+  rowValue: { ...type.body, color: colors.textMuted, maxWidth: '50%', textAlign: 'right' },
+  footer: { ...type.small, color: colors.textFaint, textAlign: 'center', marginTop: spacing.xxl },
+});
