@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
 import { Icon } from '@/components/icon';
 import { IconButton } from '@/components/icon-button';
+import { PhotoGrid } from '@/components/photo-grid';
 import { select } from '@/lib/haptics';
 import { LEVELS, LOCATIONS } from '@/lib/mock-data';
 import { useApp } from '@/lib/store';
@@ -44,6 +45,17 @@ export default function OnboardingScreen() {
           autoFocus value={p.name} onChangeText={(name) => set({ name })} placeholder="First name"
           placeholderTextColor={colors.textFaint} style={styles.bigInput} maxLength={20} autoCapitalize="words"
         />
+      ),
+    },
+    {
+      title: 'Add your photos',
+      sub: 'Up to 6. Your first photo is the one people see first. Action shots on court get the most likes.',
+      valid: p.photos.length >= 1,
+      body: (
+        <>
+          <PhotoGrid photos={p.photos} onChange={(photos) => set({ photos })} />
+          <Text style={styles.hint}>Tap a photo to make it your main one or remove it.</Text>
+        </>
       ),
     },
     {
@@ -105,7 +117,7 @@ export default function OnboardingScreen() {
           </View>
           <Text style={styles.label}>Home clubs</Text>
           <View style={styles.wrap}>
-            {LOCATIONS[p.location].clubs.map((c) => {
+            {LOCATIONS[p.location].clubs.map(({ name: c }) => {
               const on = p.homeClubs.includes(c);
               return (
                 <Chip key={c} label={c} selected={on}
@@ -181,6 +193,16 @@ export default function OnboardingScreen() {
             placeholderTextColor={colors.textFaint} style={[styles.input, styles.bio]}
           />
           <Text style={styles.counter}>{p.bio.length}/240</Text>
+          <Text style={styles.label}>Instagram (optional)</Text>
+          <View style={styles.instaRow}>
+            <Text style={styles.at}>@</Text>
+            <TextInput
+              value={p.instagram} onChangeText={(v) => set({ instagram: v.replace(/[^a-zA-Z0-9._]/g, '').slice(0, 30) })}
+              placeholder="yourhandle" placeholderTextColor={colors.textFaint} autoCapitalize="none" autoCorrect={false}
+              style={[styles.input, { flex: 1 }]}
+            />
+          </View>
+          <Text style={styles.hint}>Only shown to people you match with.</Text>
         </>
       ),
     },
@@ -255,6 +277,8 @@ const styles = StyleSheet.create({
   bio: { minHeight: 140, paddingTop: spacing.lg, textAlignVertical: 'top', lineHeight: 22 },
   counter: { ...type.small, color: colors.textFaint, textAlign: 'right', marginTop: spacing.sm },
   hint: { ...type.small, color: colors.textMuted, marginTop: spacing.sm },
+  instaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  at: { ...type.heading, color: colors.textMuted },
   opt: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg, borderRadius: radius.lg,
     backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.border,

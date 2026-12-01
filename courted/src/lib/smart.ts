@@ -1,6 +1,6 @@
 // The "smart" bits: why two players fit, and a suggested first game.
 
-import type { Day, DayPart, GameProposal, MyProfile, PadelLevel, Player, Slot } from '@/types/models';
+import type { Day, DayPart, GameDraft, MyProfile, PadelLevel, Player, Slot } from '@/types/models';
 
 const LEVEL_ORDER: PadelLevel[] = ['beginner', 'improver', 'intermediate', 'advanced'];
 const DAYS: Day[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -81,7 +81,7 @@ function nextDateFor(day: Day): Date {
 }
 
 /** A sensible first game: shared club, shared free slot, soonest date. */
-export function suggestGame(me: MyProfile, p: Player): Omit<GameProposal, 'status'> {
+export function suggestGame(me: MyProfile, p: Player): GameDraft {
   const club = p.homeClubs.find((c) => me.homeClubs.includes(c)) ?? p.homeClubs[0];
   const slot = sharedSlots(me, p)[0] ?? p.availability[0] ?? ('Sat Morning' as Slot);
   const [day, part] = slot.split(' ') as [Day, DayPart];
@@ -90,6 +90,7 @@ export function suggestGame(me: MyProfile, p: Player): Omit<GameProposal, 'statu
     date: nextDateFor(day).toISOString().slice(0, 10),
     time: PART_TIME[part],
     mode: 'solo',
+    friendly: false,
   };
 }
 
@@ -121,4 +122,23 @@ export function timeAgo(ts: number): string {
   const h = Math.round(mins / 60);
   if (h < 24) return `${h}h`;
   return `${Math.round(h / 24)}d`;
+}
+
+/** "6pm" + ISO date -> start time in ms (local time). */
+export function startAtFor(date: string, time: string): number {
+  const m = time.match(/^(\d{1,2})(am|pm)$/);
+  let h = m ? Number(m[1]) % 12 : 12;
+  if (m && m[2] === 'pm') h += 12;
+  const d = new Date(date + 'T00:00:00');
+  d.setHours(h, 0, 0, 0);
+  return d.getTime();
+}
+
+export const HOUR = 3600000;
+export const RESULT_DELAY = 2 * HOUR; // ask "How did it go?" 2 hours after start
+export const AUTO_CONFIRM = 48 * HOUR; // unanswered results confirm themselves
+export const CONFIRM_REMINDER = 24 * HOUR; // nudge the other player first
+
+export function hoursLeft(fromTs: number, windowMs: number): number {
+  return Math.max(0, Math.ceil((fromTs + windowMs - Date.now()) / HOUR));
 }

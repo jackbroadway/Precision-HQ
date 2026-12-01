@@ -15,28 +15,30 @@ import { success, thud } from '@/lib/haptics';
 import { BOTTOM_INSET } from '@/lib/layout';
 import { LOCATIONS } from '@/lib/mock-data';
 import { suggestGame } from '@/lib/smart';
-import { useApp } from '@/lib/store';
+import { DEFAULT_FILTERS, useApp } from '@/lib/store';
 import { colors, radius, spacing, type } from '@/lib/theme';
 import type { Player } from '@/types/models';
 
 export default function SwipeScreen() {
-  const { state, deck, swipe, proposeGame, setFilters, resetDeck } = useApp();
+  const { state, deck, swipe, undo, proposeGame, setFilters, resetDeck } = useApp();
   const cardRef = useRef<SwipeHandle>(null);
   const [match, setMatch] = useState<{ player: Player; matchId: string } | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const top = deck[0];
   const next = deck[1];
-  const filtersOn = state.filters.levels.length > 0 || state.filters.sameDatesOnly || state.filters.maxDistanceKm !== 25;
+  const f = state.filters;
+  const filtersOn = f.levels.length > 0 || f.sameDatesOnly || f.maxDistanceMi !== DEFAULT_FILTERS.maxDistanceMi
+    || f.minAge !== DEFAULT_FILTERS.minAge || f.maxAge !== DEFAULT_FILTERS.maxAge;
 
   const onSwiped = (player: Player, dir: SwipeDir) => {
     const matchId = swipe(player, dir);
     if (matchId) { success(); setMatch({ player, matchId }); } else thud();
   };
 
-  const proposeFromMatch = () => {
+  const openChat = (withGame: boolean) => {
     if (!match) return;
-    proposeGame(match.matchId, suggestGame(state.me, match.player));
+    if (withGame) proposeGame(match.matchId, suggestGame(state.me, match.player));
     const id = match.matchId;
     setMatch(null);
     router.push({ pathname: '/chat/[matchId]', params: { matchId: id } });
@@ -77,6 +79,7 @@ export default function SwipeScreen() {
             </Text>
             <View style={styles.emptyActions}>
               <Button label="Adjust filters" variant="secondary" icon="filter" onPress={() => setFiltersOpen(true)} />
+              {state.lastSwipe ? <Button label="Undo last swipe" variant="ghost" icon="rewind" onPress={undo} /> : null}
               <Button label="Start over" variant="ghost" icon="undo" onPress={resetDeck} />
             </View>
           </Animated.View>
@@ -87,14 +90,18 @@ export default function SwipeScreen() {
         <View style={styles.actions}>
           <IconButton icon="close" label="Pass" size={64} color={colors.pass} background={colors.surface}
             onPress={() => cardRef.current?.swipe('pass')} />
-          <Text style={styles.count}>{deck.length} nearby</Text>
+          <View style={styles.middle}>
+            <IconButton icon="rewind" label="Undo last swipe" size={48} color={state.lastSwipe ? colors.gold : colors.textFaint}
+              background={colors.surface} onPress={() => { if (state.lastSwipe) undo(); }} />
+            <Text style={styles.count}>{deck.length} within {f.maxDistanceMi} mi</Text>
+          </View>
           <IconButton icon="heart" label="Like" size={64} color={colors.onAccent} background={colors.accent}
             onPress={() => cardRef.current?.swipe('like')} />
         </View>
       ) : null}
 
-      <FilterSheet visible={filtersOpen} value={state.filters} onApply={setFilters} onClose={() => setFiltersOpen(false)} />
-      <MatchModal player={match?.player ?? null} me={state.me} onPropose={proposeFromMatch} onClose={() => setMatch(null)} />
+      <FilterSheet visible={filtersOpen} value={state.filters} location={state.me.location} onApply={setFilters} onClose={() => setFiltersOpen(false)} />
+      <MatchModal player={match?.player ?? null} me={state.me} onMessage={() => openChat(false)} onPropose={() => openChat(true)} onClose={() => setMatch(null)} />
     </SafeAreaView>
   );
 }
@@ -108,7 +115,8 @@ const styles = StyleSheet.create({
   filterDot: { position: 'absolute', top: 2, right: 2, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.bg },
   deck: { flex: 1, marginHorizontal: spacing.lg },
   behind: { transform: [{ scale: 0.95 }, { translateY: 14 }], opacity: 0.6 },
-  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xxxl, paddingTop: spacing.lg, paddingBottom: BOTTOM_INSET + spacing.md },
+  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: BOTTOM_INSET + spacing.md },
+  middle: { alignItems: 'center', gap: 6 },
   count: { ...type.small, color: colors.textFaint },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, paddingBottom: 120 },
   emptyIcon: { width: 80, height: 80, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl },

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
@@ -9,11 +9,11 @@ import { Sheet } from '@/components/sheet';
 import { select } from '@/lib/haptics';
 import { formatDay, nextDays } from '@/lib/smart';
 import { colors, radius, spacing, type } from '@/lib/theme';
-import type { GameProposal } from '@/types/models';
+import type { GameDraft } from '@/types/models';
 
 const TIMES = ['7am', '8am', '10am', '3pm', '5pm', '6pm', '7pm', '8pm'];
 
-type Draft = Omit<GameProposal, 'status'>;
+type Draft = GameDraft;
 type Props = {
   visible: boolean;
   clubs: string[];
@@ -87,6 +87,19 @@ function ProposeSheetOpen({ visible, clubs, suggestion, title = 'Propose a game'
           <Chip key={t} label={t} selected={g.time === t} onPress={() => setG({ ...g, time: t })} />
         ))}
       </View>
+
+      <View style={styles.switchRow}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.switchTitle}>Count towards our levels</Text>
+          <Text style={styles.switchSub}>Turn off for a friendly, no score kept</Text>
+        </View>
+        <Switch
+          value={!g.friendly}
+          onValueChange={(v) => setG({ ...g, friendly: !v })}
+          trackColor={{ true: colors.accent, false: colors.surfaceRaised }}
+          thumbColor="#fff"
+        />
+      </View>
     </Sheet>
   );
 }
@@ -122,4 +135,7 @@ const styles = StyleSheet.create({
   modeTitle: { ...type.bodyStrong, color: colors.text, marginTop: spacing.xs },
   modeSub: { ...type.small, color: colors.textMuted },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
+  switchTitle: { ...type.bodyStrong, color: colors.text },
+  switchSub: { ...type.small, color: colors.textMuted, marginTop: 2 },
 });

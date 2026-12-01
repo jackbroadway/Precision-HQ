@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
@@ -6,10 +7,12 @@ import { useState } from 'react';
 import { Chip } from '@/components/chip';
 import { Icon, type IconName } from '@/components/icon';
 import { IconButton } from '@/components/icon-button';
+import { PhotoGrid } from '@/components/photo-grid';
 import { Screen, SectionLabel } from '@/components/screen';
 import { tap } from '@/lib/haptics';
 import { BOTTOM_INSET } from '@/lib/layout';
 import { levelLabel, LOCATIONS } from '@/lib/mock-data';
+import { bandProgress, BANDS, levelFor, PROVISIONAL_GAMES } from '@/lib/rating';
 import { inTownLabel } from '@/lib/smart';
 import { useApp } from '@/lib/store';
 import { colors, radius, spacing, type } from '@/lib/theme';
@@ -19,6 +22,8 @@ import type { MyProfile } from '@/types/models';
 function profileStrength(me: MyProfile) {
   const checks: { done: boolean; tip: string }[] = [
     { done: me.name.length > 1 && me.name !== 'You', tip: 'Add your name' },
+    { done: me.photos.length >= 3, tip: 'Add at least 3 photos, profiles with more get more matches' },
+    { done: !!me.instagram, tip: 'Add your Instagram, matches love a peek' },
     { done: me.bio.length >= 40, tip: 'Write a longer bio, people read it' },
     { done: me.homeClubs.length >= 2, tip: 'Add a second home club for more matches' },
     { done: me.availability.length >= 3, tip: 'Add more free slots so we can suggest games' },
@@ -30,11 +35,16 @@ function profileStrength(me: MyProfile) {
 }
 
 export default function ProfileScreen() {
-  const { state } = useApp();
+  const { state, updateMe } = useApp();
   const me = state.me;
   const [push, setPush] = useState(true);
   const strength = profileStrength(me);
   const name = me.name === 'You' ? 'Your name' : me.name;
+  const level = levelFor(state.rating);
+  const nextBand = BANDS[BANDS.findIndex((b) => b.level === level) + 1];
+  const results = Object.values(state.messages).flat().flatMap((m) =>
+    m.kind === 'game' && m.game.result?.state === 'confirmed' && !m.game.friendly ? [m.game.result] : []);
+  const wins = results.filter((r) => (r.claimedBy === 'me' ? r.outcome === 'won' : r.outcome === 'lost')).length;
 
   return (
     <Screen
@@ -44,7 +54,11 @@ export default function ProfileScreen() {
       <View style={styles.card}>
         <LinearGradient colors={['#2B3A10', '#14161A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <View style={styles.cardTop}>
-          <View style={styles.avatar}><Text style={styles.avatarText}>{name.charAt(0)}</Text></View>
+          {me.photos[0] ? (
+            <Image source={{ uri: me.photos[0] }} style={styles.avatar} contentFit="cover" />
+          ) : (
+            <View style={styles.avatar}><Text style={styles.avatarText}>{name.charAt(0)}</Text></View>
+          )}
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{name}</Text>
             <View style={styles.locRow}>
@@ -74,14 +88,27 @@ export default function ProfileScreen() {
         ) : null}
       </View>
 
-      <View style={styles.stats}>
-        <Stat value={Object.values(state.swiped).filter((v) => v === 'like').length} label="Likes sent" />
-        <Stat value={state.matches.length} label="Matches" />
-        <Stat
-          value={Object.values(state.messages).flat().filter((m) => m.kind === 'game' && m.game.status === 'accepted').length}
-          label="Games booked"
-        />
+      <View style={styles.level}>
+        <View style={styles.strengthHead}>
+          <Text style={styles.strengthTitle}>{levelLabel(level)}</Text>
+          <Text style={styles.levelNext}>{nextBand ? `Next: ${levelLabel(nextBand.level)}` : 'Top level 🔥'}</Text>
+        </View>
+        <View style={styles.track}><View style={[styles.fill, { width: `${Math.round(bandProgress(state.rating) * 100)}%` }]} /></View>
+        <Text style={styles.tip}>
+          {state.gamesPlayed < PROVISIONAL_GAMES
+            ? `Your level settles over your first ${PROVISIONAL_GAMES} games. Beat stronger players to move up faster.`
+            : 'Win confirmed games to move up. Friendly games never count.'}
+        </Text>
       </View>
+
+      <View style={styles.stats}>
+        <Stat value={state.matches.length} label="Matches" />
+        <Stat value={results.length} label="Games played" />
+        <Stat value={wins} label="Wins" />
+      </View>
+
+      <SectionLabel>{`Photos (${me.photos.length}/6)`}</SectionLabel>
+      <PhotoGrid photos={me.photos} onChange={(photos) => updateMe({ photos })} />
 
       <SectionLabel>Padel</SectionLabel>
       <Group>
@@ -96,6 +123,12 @@ export default function ProfileScreen() {
         <Row icon="calendar" label="In town" value={inTownLabel(me.inTownUntil)} />
         <Row icon="plane" label="Next stop" value={me.nextStop || 'Add one'} last />
       </Group>
+
+      <SectionLabel>Socials</SectionLabel>
+      <Group>
+        <Row icon="instagram" label="Instagram" value={me.instagram ? `@${me.instagram}` : 'Add in Edit profile'} last />
+      </Group>
+      <Text style={styles.footnote}>Only people you match with can see your Instagram.</Text>
 
       <SectionLabel>Safety</SectionLabel>
       <Group>
@@ -174,5 +207,8 @@ const styles = StyleSheet.create({
   rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
   rowLabel: { ...type.bodyStrong, color: colors.text, flex: 1 },
   rowValue: { ...type.body, color: colors.textMuted, maxWidth: '50%', textAlign: 'right' },
+  level: { marginTop: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: spacing.sm },
+  levelNext: { ...type.small, color: colors.textMuted },
+  footnote: { ...type.small, color: colors.textFaint, marginTop: spacing.sm },
   footer: { ...type.small, color: colors.textFaint, textAlign: 'center', marginTop: spacing.xxl },
 });

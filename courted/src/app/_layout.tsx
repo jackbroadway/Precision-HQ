@@ -2,6 +2,7 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { LevelUpModal } from '@/components/level-up-modal';
 import { AppProvider } from '@/lib/store';
 import { colors } from '@/lib/theme';
 
@@ -25,6 +26,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{ gestureEnabled: false, animation: 'fade' }} />
             <Stack.Screen name="chat/[matchId]" />
           </Stack>
+          <LevelUpModal />
         </ThemeProvider>
       </AppProvider>
     </GestureHandlerRootView>

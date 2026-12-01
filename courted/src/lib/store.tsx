@@ -1,11 +1,15 @@
 // In memory app state for the demo. Later this is replaced by Supabase
-// queries (profiles, swipes, matches, messages) protected by row level security.
+// (profiles, swipes, matches, messages, games) protected by row level security,
+// and ratings are updated by a server function, never by the phone.
 
-import { createContext, useCallback, useContext, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 
 import { PLAYERS, playerById } from '@/lib/mock-data';
-import { compatibility, overlapDays, suggestGame } from '@/lib/smart';
-import type { Filters, GameProposal, GameStatus, Match, Message, MyProfile, Player } from '@/types/models';
+import { levelFor, START_RATING, updateRating } from '@/lib/rating';
+import { AUTO_CONFIRM, compatibility, HOUR, overlapDays, suggestGame } from '@/lib/smart';
+import type {
+  CouplesInvite, Filters, GameDraft, GameProposal, Match, Message, MyProfile, PadelLevel, Player,
+} from '@/types/models';
 
 const DEFAULT_ME: MyProfile = {
   name: 'You',
@@ -18,30 +22,45 @@ const DEFAULT_ME: MyProfile = {
   inTownUntil: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
   nextStop: 'Canggu',
   bio: '',
+  photos: [],
+  instagram: '',
 };
+
+export const DEFAULT_FILTERS: Filters = { maxDistanceMi: 10, minAge: 18, maxAge: 45, levels: [], sameDatesOnly: false };
 
 type State = {
   me: MyProfile;
+  rating: number; // hidden, server side in the real app
+  gamesPlayed: number;
+  levelUp: PadelLevel | null; // set when a result moves me into a new band
   onboarded: boolean;
   swiped: Record<string, 'like' | 'pass'>;
+  lastSwipe: { playerId: string; matchId?: string } | null;
   matches: Match[];
   messages: Record<string, Message[]>;
   blocked: string[];
   filters: Filters;
+  couplesInvites: CouplesInvite[];
 };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const minsAgo = (m: number) => Date.now() - m * 60000;
 
 const lucasGame = suggestGame(DEFAULT_ME, playerById('p2')!);
+const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 
 const initial: State = {
   me: DEFAULT_ME,
+  rating: START_RATING.intermediate,
+  gamesPlayed: 0,
+  levelUp: null,
   onboarded: false,
-  swiped: { p2: 'like', p5: 'like' },
+  swiped: { p2: 'like', p5: 'like', p9: 'like' },
+  lastSwipe: null,
   matches: [
-    { id: 'm1', playerId: 'p2', createdAt: minsAgo(60 * 26), unread: true },
-    { id: 'm2', playerId: 'p5', createdAt: minsAgo(40), unread: true },
+    { id: 'm3', playerId: 'p9', createdAt: minsAgo(60 * 72), unread: true, couplesOpen: false },
+    { id: 'm1', playerId: 'p2', createdAt: minsAgo(60 * 26), unread: true, couplesOpen: false },
+    { id: 'm2', playerId: 'p5', createdAt: minsAgo(40), unread: true, couplesOpen: false },
   ],
   messages: {
     m1: [
@@ -51,32 +70,104 @@ const initial: State = {
       { id: uid(), from: 'them', at: minsAgo(29), kind: 'game', game: { ...lucasGame, mode: 'doubles', status: 'pending' } },
     ],
     m2: [],
+    m3: [
+      { id: uid(), from: 'them', at: minsAgo(60 * 70), kind: 'text', text: 'Ciao! Up for a game?' },
+      {
+        id: uid(), from: 'me', at: minsAgo(60 * 69), kind: 'game',
+        game: {
+          club: 'Samui Padel Club', date: yesterday, time: '6pm', mode: 'solo', friendly: false, status: 'booked',
+          bookedBy: 'me', startAt: Date.now() - 20 * HOUR,
+          result: { claimedBy: 'them', outcome: 'won', claimedAt: Date.now() - 3 * HOUR, state: 'awaiting' },
+        },
+      },
+      { id: uid(), from: 'them', at: minsAgo(170), kind: 'text', text: 'That was SO fun. Rematch? 😄' },
+    ],
   },
   blocked: [],
-  filters: { maxDistanceKm: 25, levels: [], sameDatesOnly: false },
+  filters: DEFAULT_FILTERS,
+  couplesInvites: [],
 };
 
 type Action =
   | { type: 'swipe'; playerId: string; dir: 'like' | 'pass'; matchId?: string }
+  | { type: 'undo' }
   | { type: 'send'; matchId: string; message: Message }
-  | { type: 'gameStatus'; matchId: string; messageId: string; status: GameStatus }
+  | { type: 'updateGame'; matchId: string; messageId: string; patch: Partial<GameProposal> }
+  | { type: 'claim'; matchId: string; messageId: string; by: 'me' | 'them'; outcome: 'won' | 'lost' }
+  | { type: 'resolve'; matchId: string; messageId: string; agree: boolean }
+  | { type: 'autoConfirm' }
   | { type: 'read'; matchId: string }
   | { type: 'unmatch'; matchId: string; block: boolean }
   | { type: 'updateMe'; patch: Partial<MyProfile>; onboarded?: boolean }
   | { type: 'filters'; filters: Filters }
-  | { type: 'resetDeck' };
+  | { type: 'resetDeck' }
+  | { type: 'couplesOpen'; matchId: string; open: boolean }
+  | { type: 'inviteCouple'; invite: CouplesInvite }
+  | { type: 'coupleAccepted'; inviteId: string }
+  | { type: 'dismissLevelUp' };
+
+function mapGame(s: State, matchId: string, messageId: string, fn: (g: GameProposal) => GameProposal): Record<string, Message[]> {
+  return {
+    ...s.messages,
+    [matchId]: (s.messages[matchId] ?? []).map((m) => (m.id === messageId && m.kind === 'game' ? { ...m, game: fn(m.game) } : m)),
+  };
+}
+
+/** Apply a confirmed or disputed result: the only place ratings change. */
+function resolve(s: State, matchId: string, messageId: string, agree: boolean): State {
+  const match = s.matches.find((m) => m.id === matchId);
+  const player = match && playerById(match.playerId);
+  const msg = (s.messages[matchId] ?? []).find((m) => m.id === messageId);
+  if (!player || !msg || msg.kind !== 'game' || !msg.game.result || msg.game.result.state !== 'awaiting') return s;
+  const r = msg.game.result;
+
+  if (!agree) {
+    return { ...s, messages: mapGame(s, matchId, messageId, (g) => ({ ...g, result: { ...r, state: 'disputed' } })) };
+  }
+  if (msg.game.friendly) {
+    return { ...s, messages: mapGame(s, matchId, messageId, (g) => ({ ...g, result: { ...r, state: 'confirmed', ratingChange: 0 } })) };
+  }
+
+  const iWon = r.claimedBy === 'me' ? r.outcome === 'won' : r.outcome === 'lost';
+  const rating = updateRating(s.rating, player.rating, iWon, s.gamesPlayed);
+  const before = levelFor(s.rating);
+  const after = levelFor(rating);
+  const order: PadelLevel[] = ['beginner', 'improver', 'intermediate', 'advanced'];
+  return {
+    ...s,
+    rating,
+    gamesPlayed: s.gamesPlayed + 1,
+    me: { ...s.me, level: after },
+    levelUp: order.indexOf(after) > order.indexOf(before) ? after : s.levelUp,
+    messages: mapGame(s, matchId, messageId, (g) => ({
+      ...g,
+      result: { ...r, state: 'confirmed', ratingChange: rating - s.rating },
+    })),
+  };
+}
 
 function reducer(s: State, a: Action): State {
   switch (a.type) {
     case 'swipe': {
       const swiped = { ...s.swiped, [a.playerId]: a.dir };
-      if (!a.matchId) return { ...s, swiped };
+      const lastSwipe = { playerId: a.playerId, matchId: a.matchId };
+      if (!a.matchId) return { ...s, swiped, lastSwipe };
       return {
         ...s,
         swiped,
-        matches: [{ id: a.matchId, playerId: a.playerId, createdAt: Date.now(), unread: true }, ...s.matches],
+        lastSwipe,
+        matches: [{ id: a.matchId, playerId: a.playerId, createdAt: Date.now(), unread: true, couplesOpen: false }, ...s.matches],
         messages: { ...s.messages, [a.matchId]: [] },
       };
+    }
+    case 'undo': {
+      if (!s.lastSwipe) return s;
+      const { playerId, matchId } = s.lastSwipe;
+      const swiped = { ...s.swiped };
+      delete swiped[playerId];
+      const messages = { ...s.messages };
+      if (matchId) delete messages[matchId];
+      return { ...s, swiped, messages, matches: s.matches.filter((m) => m.id !== matchId), lastSwipe: null };
     }
     case 'send':
       return {
@@ -84,16 +175,30 @@ function reducer(s: State, a: Action): State {
         messages: { ...s.messages, [a.matchId]: [...(s.messages[a.matchId] ?? []), a.message] },
         matches: s.matches.map((m) => (m.id === a.matchId && a.message.from === 'them' ? { ...m, unread: true } : m)),
       };
-    case 'gameStatus':
+    case 'updateGame':
+      return { ...s, messages: mapGame(s, a.matchId, a.messageId, (g) => ({ ...g, ...a.patch })) };
+    case 'claim':
       return {
         ...s,
-        messages: {
-          ...s.messages,
-          [a.matchId]: (s.messages[a.matchId] ?? []).map((m) =>
-            m.id === a.messageId && m.kind === 'game' ? { ...m, game: { ...m.game, status: a.status } } : m
-          ),
-        },
+        messages: mapGame(s, a.matchId, a.messageId, (g) => ({
+          ...g,
+          result: { claimedBy: a.by, outcome: a.outcome, claimedAt: Date.now(), state: 'awaiting' },
+        })),
       };
+    case 'resolve':
+      return resolve(s, a.matchId, a.messageId, a.agree);
+    case 'autoConfirm': {
+      // No answer within 48 hours: the claimed result stands.
+      let next = s;
+      for (const [matchId, msgs] of Object.entries(s.messages)) {
+        for (const m of msgs) {
+          if (m.kind === 'game' && m.game.result?.state === 'awaiting' && Date.now() - m.game.result.claimedAt > AUTO_CONFIRM) {
+            next = resolve(next, matchId, m.id, true);
+          }
+        }
+      }
+      return next;
+    }
     case 'read':
       return { ...s, matches: s.matches.map((m) => (m.id === a.matchId ? { ...m, unread: false } : m)) };
     case 'unmatch': {
@@ -102,33 +207,52 @@ function reducer(s: State, a: Action): State {
         ...s,
         matches: s.matches.filter((m) => m.id !== a.matchId),
         blocked: a.block && match ? [...s.blocked, match.playerId] : s.blocked,
+        lastSwipe: s.lastSwipe?.matchId === a.matchId ? null : s.lastSwipe,
       };
     }
-    case 'updateMe':
-      return { ...s, me: { ...s.me, ...a.patch }, onboarded: a.onboarded ?? s.onboarded };
+    case 'updateMe': {
+      const me = { ...s.me, ...a.patch };
+      // A brand new player starts in the middle of the band they picked.
+      const rating = s.gamesPlayed === 0 && a.patch.level ? START_RATING[a.patch.level] : s.rating;
+      return { ...s, me, rating, onboarded: a.onboarded ?? s.onboarded };
+    }
     case 'filters':
       return { ...s, filters: a.filters };
     case 'resetDeck': {
       const matched = new Set(s.matches.map((m) => m.playerId));
       const swiped = Object.fromEntries(Object.entries(s.swiped).filter(([id]) => matched.has(id)));
-      return { ...s, swiped };
+      return { ...s, swiped, lastSwipe: null };
     }
+    case 'couplesOpen':
+      return { ...s, matches: s.matches.map((m) => (m.id === a.matchId ? { ...m, couplesOpen: a.open } : m)) };
+    case 'inviteCouple':
+      return { ...s, couplesInvites: [...s.couplesInvites, a.invite] };
+    case 'coupleAccepted':
+      return { ...s, couplesInvites: s.couplesInvites.map((i) => (i.id === a.inviteId ? { ...i, status: 'accepted' } : i)) };
+    case 'dismissLevelUp':
+      return { ...s, levelUp: null };
   }
 }
 
 type Ctx = {
   state: State;
   deck: Player[];
-  /** Returns the new match id if the swipe created a match. */
   swipe: (player: Player, dir: 'like' | 'pass') => string | null;
+  undo: () => void;
   sendText: (matchId: string, text: string, from?: 'me' | 'them') => void;
-  proposeGame: (matchId: string, game: Omit<GameProposal, 'status'>, from?: 'me' | 'them') => string;
-  setGameStatus: (matchId: string, messageId: string, status: GameStatus) => void;
+  sendSystem: (matchId: string, text: string) => void;
+  proposeGame: (matchId: string, game: GameDraft, from?: 'me' | 'them') => string;
+  updateGame: (matchId: string, messageId: string, patch: Partial<GameProposal>) => void;
+  claimResult: (matchId: string, messageId: string, by: 'me' | 'them', outcome: 'won' | 'lost') => void;
+  resolveResult: (matchId: string, messageId: string, agree: boolean) => void;
   markRead: (matchId: string) => void;
   unmatch: (matchId: string, block: boolean) => void;
   updateMe: (patch: Partial<MyProfile>, onboarded?: boolean) => void;
   setFilters: (f: Filters) => void;
   resetDeck: () => void;
+  setCouplesOpen: (matchId: string, open: boolean) => void;
+  inviteCouple: (matchId: string, coupleId: string) => void;
+  dismissLevelUp: () => void;
 };
 
 const AppContext = createContext<Ctx | null>(null);
@@ -136,14 +260,22 @@ const AppContext = createContext<Ctx | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initial);
 
+  // Check once a minute for results nobody answered within 48 hours.
+  useEffect(() => {
+    const t = setInterval(() => dispatch({ type: 'autoConfirm' }), 60000);
+    return () => clearInterval(t);
+  }, []);
+
   const deck = useMemo(() => {
     const { me, swiped, blocked, filters } = state;
     return PLAYERS.filter((p) => {
       if (swiped[p.id] || blocked.includes(p.id)) return false;
+      // Never show other islands: Samui users only see Samui, Canggu only Canggu.
       if (p.location !== me.location) return false;
+      if (p.distanceMi > filters.maxDistanceMi) return false;
+      if (p.age < filters.minAge || p.age > filters.maxAge) return false;
       if (me.meet === 'men' && p.gender !== 'man') return false;
       if (me.meet === 'women' && p.gender !== 'woman') return false;
-      if (p.distanceKm > filters.maxDistanceKm) return false;
       if (filters.levels.length && !filters.levels.includes(p.level)) return false;
       if (filters.sameDatesOnly) {
         const o = overlapDays(me, p);
@@ -163,10 +295,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'send', matchId, message: { id: uid(), from, at: Date.now(), kind: 'text', text } });
   }, []);
 
-  const proposeGame = useCallback((matchId: string, game: Omit<GameProposal, 'status'>, from: 'me' | 'them' = 'me') => {
+  const sendSystem = useCallback((matchId: string, text: string) => {
+    dispatch({ type: 'send', matchId, message: { id: uid(), from: 'system', at: Date.now(), kind: 'system', text } });
+  }, []);
+
+  const proposeGame = useCallback((matchId: string, game: GameDraft, from: 'me' | 'them' = 'me') => {
     const id = uid();
     dispatch({ type: 'send', matchId, message: { id, from, at: Date.now(), kind: 'game', game: { ...game, status: 'pending' } } });
     return id;
+  }, []);
+
+  const inviteCouple = useCallback((matchId: string, coupleId: string) => {
+    const id = uid();
+    dispatch({ type: 'inviteCouple', invite: { id, matchId, coupleId, status: 'sent' } });
+    // Demo: the other couple says yes a moment later.
+    setTimeout(() => dispatch({ type: 'coupleAccepted', inviteId: id }), 2500);
   }, []);
 
   const value = useMemo<Ctx>(
@@ -174,16 +317,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
       state,
       deck,
       swipe,
+      undo: () => dispatch({ type: 'undo' }),
       sendText,
+      sendSystem,
       proposeGame,
-      setGameStatus: (matchId, messageId, status) => dispatch({ type: 'gameStatus', matchId, messageId, status }),
+      updateGame: (matchId, messageId, patch) => dispatch({ type: 'updateGame', matchId, messageId, patch }),
+      claimResult: (matchId, messageId, by, outcome) => dispatch({ type: 'claim', matchId, messageId, by, outcome }),
+      resolveResult: (matchId, messageId, agree) => dispatch({ type: 'resolve', matchId, messageId, agree }),
       markRead: (matchId) => dispatch({ type: 'read', matchId }),
       unmatch: (matchId, block) => dispatch({ type: 'unmatch', matchId, block }),
       updateMe: (patch, onboarded) => dispatch({ type: 'updateMe', patch, onboarded }),
       setFilters: (filters) => dispatch({ type: 'filters', filters }),
       resetDeck: () => dispatch({ type: 'resetDeck' }),
+      setCouplesOpen: (matchId, open) => dispatch({ type: 'couplesOpen', matchId, open }),
+      inviteCouple,
+      dismissLevelUp: () => dispatch({ type: 'dismissLevelUp' }),
     }),
-    [state, deck, swipe, sendText, proposeGame]
+    [state, deck, swipe, sendText, sendSystem, proposeGame, inviteCouple]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

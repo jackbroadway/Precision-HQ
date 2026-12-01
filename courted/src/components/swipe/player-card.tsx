@@ -1,5 +1,7 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { Icon, type IconName } from '@/components/icon';
@@ -17,10 +19,29 @@ const REASON_ICON: Record<Reason['icon'], IconName> = {
 
 export function PlayerCard({ player, me }: { player: Player; me: MyProfile }) {
   const { score, reasons } = compatibility(me, player);
+  const [photo, setPhoto] = useState(0);
+  const photos = player.photos;
   return (
     <View style={styles.card}>
-      <LinearGradient colors={player.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <Text style={styles.watermark} numberOfLines={1}>{player.name.charAt(0)}</Text>
+      {photos.length > 0 ? (
+        <Image source={{ uri: photos[photo] }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} />
+      ) : (
+        <>
+          <LinearGradient colors={player.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <Text style={styles.watermark} numberOfLines={1}>{player.name.charAt(0)}</Text>
+        </>
+      )}
+      {photos.length > 1 ? (
+        <>
+          <View style={styles.bars}>
+            {photos.map((_, i) => <View key={i} style={[styles.bar, i === photo && styles.barOn]} />)}
+          </View>
+          <View style={styles.tapZones}>
+            <Pressable style={{ flex: 1 }} onPress={() => setPhoto((i) => Math.max(0, i - 1))} accessibilityLabel="Previous photo" />
+            <Pressable style={{ flex: 1 }} onPress={() => setPhoto((i) => Math.min(photos.length - 1, i + 1))} accessibilityLabel="Next photo" />
+          </View>
+        </>
+      ) : null}
       <LinearGradient
         colors={['transparent', 'rgba(0,0,0,0.55)', 'rgba(0,0,0,0.92)']}
         locations={[0.2, 0.55, 1]}
@@ -44,7 +65,7 @@ export function PlayerCard({ player, me }: { player: Player; me: MyProfile }) {
           <Text style={styles.age}>{player.age}</Text>
         </View>
         <Text style={styles.meta}>
-          {player.from}  ·  {player.distanceKm} km away
+          {player.from}  ·  {player.distanceMi} {player.distanceMi === 1 ? 'mile' : 'miles'} away
         </Text>
 
         <View style={styles.tags}>
@@ -82,6 +103,10 @@ const styles = StyleSheet.create({
     position: 'absolute', top: '6%', alignSelf: 'center',
     fontSize: 280, fontWeight: '900', color: 'rgba(255,255,255,0.14)', letterSpacing: -10,
   },
+  bars: { position: 'absolute', top: 8, left: 12, right: 12, flexDirection: 'row', gap: 4, zIndex: 2 },
+  bar: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)' },
+  barOn: { backgroundColor: '#fff' },
+  tapZones: { position: 'absolute', top: 0, left: 0, right: 0, height: '55%', flexDirection: 'row' },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', padding: spacing.lg },
   topLeft: { gap: spacing.sm, alignItems: 'flex-start' },
   score: {

@@ -35,6 +35,15 @@ const ICONS = {
   globe: { ios: 'globe', android: 'public' },
   edit: { ios: 'pencil', android: 'edit' },
   undo: { ios: 'arrow.counterclockwise', android: 'refresh' },
+  rewind: { ios: 'arrow.uturn.backward', android: 'undo' },
+  plus: { ios: 'plus', android: 'add' },
+  instagram: { ios: 'camera.fill', android: 'photo_camera' },
+  whatsapp: { ios: 'message.fill', android: 'chat' },
+  link: { ios: 'safari.fill', android: 'language' },
+  trophy: { ios: 'trophy.fill', android: 'emoji_events' },
+  minus: { ios: 'minus', android: 'remove' },
+  repeat: { ios: 'arrow.triangle.2.circlepath', android: 'replay' },
+  bolt: { ios: 'bolt.fill', android: 'bolt' },
 } as const satisfies Record<string, SymbolName>;
 
 export type IconName = keyof typeof ICONS;
