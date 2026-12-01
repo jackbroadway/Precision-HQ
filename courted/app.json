@@ -37,6 +37,21 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5d5c78af-6d66-4982-af0b-7997bf1562bc"
+      }
+    },
+    "owner": "broadddds-team",
+    "runtimeVersion": "exposdk:58.0.0",
+    "updates": {
+      "url": "https://u.expo.dev/5d5c78af-6d66-4982-af0b-7997bf1562bc"
     }
   }
 }
