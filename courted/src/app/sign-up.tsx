@@ -21,9 +21,11 @@ type Step = 'email' | 'code' | 'birthday';
  * Phone and Apple/Google sign in get added before launch.
  */
 export default function SignUpScreen() {
-  const { session, refreshProfile, setPendingBirthdate } = useAuth();
+  const { session, profile, linkError, refreshProfile, setPendingBirthdate } = useAuth();
   // Signed in but no profile yet (e.g. closed the app mid sign up): go to birthday.
-  const [step, setStep] = useState<Step>(session ? 'birthday' : 'email');
+  const [chosenStep, setStep] = useState<Step>('email');
+  // Signed in (code or email link) but no profile yet: birthday is next.
+  const step: Step = session && !profile ? 'birthday' : chosenStep;
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -103,7 +105,9 @@ export default function SignUpScreen() {
             {step === 'code' ? (
               <>
                 <Text style={styles.title}>Check your email</Text>
-                <Text style={styles.sub}>We sent a 6 digit code to {email.trim()}. It can take a minute, and check spam too.</Text>
+                <Text style={styles.sub}>
+                  {`We emailed ${email.trim()}. Open that email on this phone and tap the link to sign in, or type the code if your email shows one. Check spam too.`}
+                </Text>
                 <Text style={styles.label}>Code</Text>
                 <TextInput
                   autoFocus value={code} onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 8))}
@@ -140,7 +144,7 @@ export default function SignUpScreen() {
               </>
             ) : null}
 
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+            {error || linkError ? <Text style={styles.error}>{error ?? linkError}</Text> : null}
           </Animated.View>
         </ScrollView>
 

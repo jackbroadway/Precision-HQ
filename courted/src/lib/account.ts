@@ -2,6 +2,7 @@
 // Everything here is protected by the database's row level security:
 // a user can only ever read or write their own profile and photos.
 
+import * as Linking from 'expo-linking';
 import * as Location from 'expo-location';
 
 import { supabase } from '@/lib/supabase';
@@ -40,8 +41,41 @@ export function friendly(e: unknown): string {
 }
 
 export async function sendEmailCode(email: string) {
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  // The email contains a code (once custom email templates are set up) and a link.
+  // The link comes back into the app at /auth-callback and signs you in.
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: true, emailRedirectTo: Linking.createURL('/auth-callback') },
+  });
   if (error) throw error;
+}
+
+/**
+ * Sign in from the email link. Supabase sends you back to the app with either
+ * tokens in the #fragment or a one time ?code= to exchange.
+ * Returns true if this URL signed the user in.
+ */
+export async function signInFromLink(url: string): Promise<boolean> {
+  const hash = url.includes('#') ? url.slice(url.indexOf('#') + 1) : '';
+  const query = url.includes('?') ? url.slice(url.indexOf('?') + 1).split('#')[0] : '';
+  const params = new URLSearchParams(hash || '');
+  const q = new URLSearchParams(query);
+  const err = params.get('error_description') ?? q.get('error_description');
+  if (err) throw new Error(err.replace(/\+/g, ' '));
+  const access_token = params.get('access_token');
+  const refresh_token = params.get('refresh_token');
+  if (access_token && refresh_token) {
+    const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+    if (error) throw error;
+    return true;
+  }
+  const code = q.get('code');
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) throw error;
+    return true;
+  }
+  return false;
 }
 
 export async function verifyEmailCode(email: string, token: string) {

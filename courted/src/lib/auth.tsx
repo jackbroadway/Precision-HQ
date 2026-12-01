@@ -1,7 +1,8 @@
 import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { fetchMyPhotoUrls, fetchMyProfile, toMyProfile, type DbProfile } from '@/lib/account';
+import { fetchMyPhotoUrls, fetchMyProfile, friendly, signInFromLink, toMyProfile, type DbProfile } from '@/lib/account';
 import { useApp } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 
@@ -9,6 +10,8 @@ type AuthCtx = {
   session: Session | null;
   profile: DbProfile | null;
   loading: boolean;
+  /** Problem signing in from an email link, shown on the sign in screen. */
+  linkError: string | null;
   /** Birthday entered at sign up, used when the profile is first saved. */
   pendingBirthdate: string | null;
   setPendingBirthdate: (d: string | null) => void;
@@ -25,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<DbProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [pendingBirthdate, setPendingBirthdate] = useState<string | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
 
   const refreshProfile = useCallback(async () => {
     try {
@@ -52,15 +56,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { alive = false; sub.subscription.unsubscribe(); };
   }, [refreshProfile]);
 
+  // Email login links open the app; sign in from whatever URL brought us here.
+  useEffect(() => {
+    const handle = async (url: string | null) => {
+      if (!url || !/access_token|[?&]code=|error_description/.test(url)) return;
+      setLoading(true);
+      try {
+        if (await signInFromLink(url)) {
+          const { data } = await supabase.auth.getSession();
+          setSession(data.session);
+          await refreshProfile();
+          setLinkError(null);
+        }
+      } catch (e) {
+        setLinkError(friendly(e));
+      } finally {
+        setLoading(false);
+      }
+    };
+    Linking.getInitialURL().then(handle);
+    const sub = Linking.addEventListener('url', ({ url }) => handle(url));
+    return () => sub.remove();
+  }, [refreshProfile]);
+
   const value = useMemo<AuthCtx>(() => ({
     session,
     profile,
     loading,
+    linkError,
     pendingBirthdate,
     setPendingBirthdate,
     refreshProfile,
     signOut: async () => { await supabase.auth.signOut(); setProfile(null); },
-  }), [session, profile, loading, pendingBirthdate, refreshProfile]);
+  }), [session, profile, loading, linkError, pendingBirthdate, refreshProfile]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

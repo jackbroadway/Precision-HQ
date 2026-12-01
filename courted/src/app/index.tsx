@@ -28,6 +28,7 @@ export default function WelcomeScreen() {
   if (loading) return <View style={styles.root} />;
   if (session && profile?.onboarded) return <Redirect href="/swipe" />;
   if (session && profile) return <Redirect href="/onboarding" />;
+  if (session) return <Redirect href="/sign-up" />;
 
   return (
     <View style={styles.root}>
