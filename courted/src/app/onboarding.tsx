@@ -11,7 +11,7 @@ import { IconButton } from '@/components/icon-button';
 import { PhotoGrid } from '@/components/photo-grid';
 import { select } from '@/lib/haptics';
 import { LEVELS, LOCATIONS } from '@/lib/mock-data';
-import { friendly, saveProfile } from '@/lib/account';
+import { friendly, LOGIN_ENABLED, saveProfile } from '@/lib/account';
 import { useAuth } from '@/lib/auth';
 import { useApp } from '@/lib/store';
 import { colors, radius, spacing, type } from '@/lib/theme';
@@ -225,9 +225,9 @@ export default function OnboardingScreen() {
     const clean = { ...p, name: p.name.trim(), bio: p.bio.trim() };
     setSaving(true); setError(null);
     try {
-      await saveProfile(clean, pendingBirthdate);
+      if (LOGIN_ENABLED) await saveProfile(clean, pendingBirthdate);
       updateMe(clean, true);
-      await refreshProfile();
+      if (LOGIN_ENABLED) await refreshProfile();
       router.replace('/swipe');
     } catch (e) {
       setError(friendly(e));

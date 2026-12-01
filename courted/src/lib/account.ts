@@ -31,6 +31,13 @@ const HUB_CENTRES: Record<LocationId, { lat: number; lng: number }> = {
 
 const allowPickIsland = process.env.EXPO_PUBLIC_ALLOW_PICK_ISLAND === 'true';
 
+/**
+ * Sign in on/off switch. Off (the default) = preview mode: no email sign in,
+ * nothing is saved to Supabase, the app runs on this phone only.
+ * Turn on with EXPO_PUBLIC_REQUIRE_LOGIN=true when accounts are ready.
+ */
+export const LOGIN_ENABLED = process.env.EXPO_PUBLIC_REQUIRE_LOGIN === 'true';
+
 /** Friendly text for errors coming back from Supabase. */
 export function friendly(e: unknown): string {
   const msg = (e as { message?: string })?.message ?? String(e);

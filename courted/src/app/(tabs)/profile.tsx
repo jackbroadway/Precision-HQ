@@ -148,7 +148,7 @@ export default function ProfileScreen() {
         <Row icon="logout" label="Sign out" danger onPress={async () => { await signOut(); router.replace('/'); }} last />
       </Group>
 
-      <Text style={styles.footer}>{session?.user.email ? `Signed in as ${session.user.email}` : 'Not signed in'}</Text>
+      <Text style={styles.footer}>{session?.user.email ? `Signed in as ${session.user.email}` : 'Preview mode, nothing is saved yet'}</Text>
       <View style={{ height: BOTTOM_INSET }} />
     </Screen>
   );

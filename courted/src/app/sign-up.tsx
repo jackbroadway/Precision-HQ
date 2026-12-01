@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { IconButton } from '@/components/icon-button';
-import { friendly, sendEmailCode, verifyEmailCode } from '@/lib/account';
+import { friendly, LOGIN_ENABLED, sendEmailCode, verifyEmailCode } from '@/lib/account';
 import { useAuth } from '@/lib/auth';
 import { success, warn } from '@/lib/haptics';
 import { ageFromDob } from '@/lib/smart';
@@ -25,7 +25,8 @@ export default function SignUpScreen() {
   // Signed in but no profile yet (e.g. closed the app mid sign up): go to birthday.
   const [chosenStep, setStep] = useState<Step>('email');
   // Signed in (code or email link) but no profile yet: birthday is next.
-  const step: Step = session && !profile ? 'birthday' : chosenStep;
+  // Preview mode (sign in switched off): straight to birthday.
+  const step: Step = !LOGIN_ENABLED || (session && !profile) ? 'birthday' : chosenStep;
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -80,7 +81,7 @@ export default function SignUpScreen() {
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
-          {step !== 'birthday' ? <IconButton icon="back" label="Back" onPress={back} /> : <View style={{ height: 44 }} />}
+          {step !== 'birthday' || !LOGIN_ENABLED ? <IconButton icon="back" label="Back" onPress={back} /> : <View style={{ height: 44 }} />}
         </View>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Animated.View key={step} entering={FadeInRight.duration(250)}>
