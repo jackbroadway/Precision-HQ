@@ -1,0 +1,172 @@
+// Talking to the real backend for accounts and profiles.
+// Everything here is protected by the database's row level security:
+// a user can only ever read or write their own profile and photos.
+
+import * as Location from 'expo-location';
+
+import { supabase } from '@/lib/supabase';
+import type { LocationId, MyProfile } from '@/types/models';
+
+export type DbProfile = {
+  id: string;
+  name: string;
+  gender: MyProfile['gender'];
+  meet: MyProfile['meet'];
+  level: NonNullable<MyProfile['level']>;
+  hub_id: LocationId | null;
+  home_clubs: string[];
+  availability: MyProfile['availability'];
+  in_town_until: string | null;
+  next_stop: string | null;
+  bio: string;
+  instagram: string | null;
+  onboarded: boolean;
+};
+
+const HUB_CENTRES: Record<LocationId, { lat: number; lng: number }> = {
+  samui: { lat: 9.512, lng: 100.013 },
+  canggu: { lat: -8.649, lng: 115.138 },
+};
+
+const allowPickIsland = process.env.EXPO_PUBLIC_ALLOW_PICK_ISLAND === 'true';
+
+/** Friendly text for errors coming back from Supabase. */
+export function friendly(e: unknown): string {
+  const msg = (e as { message?: string })?.message ?? String(e);
+  if (/rate limit|too many/i.test(msg)) return 'Too many tries. Wait a minute and try again.';
+  if (/expired|invalid.*(otp|token)|token.*(expired|invalid)/i.test(msg)) return "That code didn't work. Check it or send a new one.";
+  if (/network|fetch/i.test(msg)) return 'No connection. Check your internet and try again.';
+  return msg;
+}
+
+export async function sendEmailCode(email: string) {
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  if (error) throw error;
+}
+
+export async function verifyEmailCode(email: string, token: string) {
+  const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
+  if (error) throw error;
+  return data.session;
+}
+
+export async function fetchMyProfile(): Promise<DbProfile | null> {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return null;
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id,name,gender,meet,level,hub_id,home_clubs,availability,in_town_until,next_stop,bio,instagram,onboarded')
+    .eq('id', u.user.id)
+    .maybeSingle();
+  if (error) throw error;
+  return data as DbProfile | null;
+}
+
+/** Signed links (valid 1 hour) for my own photos, in order. */
+export async function fetchMyPhotoUrls(userId: string): Promise<string[]> {
+  const { data } = await supabase.from('photos').select('path,position').eq('user_id', userId).order('position');
+  if (!data?.length) return [];
+  const { data: signed } = await supabase.storage.from('photos').createSignedUrls(data.map((p) => p.path), 3600);
+  return (signed ?? []).flatMap((s) => (s.signedUrl ? [s.signedUrl] : []));
+}
+
+/**
+ * Save onboarding. New users insert their profile (with birthday, checked
+ * 18+ by the server); returning users update only the fields they may change.
+ */
+export async function saveProfile(me: MyProfile, birthdate: string | null) {
+  const { data: u } = await supabase.auth.getUser();
+  const uid = u.user?.id;
+  if (!uid) throw new Error('Please sign in again');
+
+  const editable = {
+    name: me.name.trim(),
+    gender: me.gender,
+    meet: me.meet,
+    home_clubs: me.homeClubs,
+    availability: me.availability,
+    in_town_until: me.inTownUntil,
+    next_stop: me.nextStop.trim() || null,
+    bio: me.bio.trim(),
+    instagram: me.instagram.trim() || null,
+    onboarded: true,
+  };
+
+  const existing = await fetchMyProfile();
+  if (existing) {
+    const { error } = await supabase.from('profiles').update(editable).eq('id', uid);
+    if (error) throw error;
+  } else {
+    if (!birthdate) throw new Error('Add your birthday first');
+    const { error } = await supabase.from('profiles').insert({ id: uid, birthdate, level: me.level ?? 'beginner', ...editable });
+    if (error) throw error;
+  }
+
+  await saveLocation(me.location);
+  await savePhotos(uid, me.photos);
+}
+
+/** GPS -> server picks the island. While testing you can fall back to the island you chose. */
+async function saveLocation(picked: LocationId) {
+  let coords: { lat: number; lng: number } | null = null;
+  const perm = await Location.requestForegroundPermissionsAsync();
+  if (perm.granted) {
+    const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+  } else if (!allowPickIsland) {
+    throw new Error('We need your location to show players near you. You can turn it on in Settings.');
+  }
+
+  if (coords) {
+    const { error } = await supabase.rpc('set_my_location', coords);
+    if (!error) return;
+    if (!allowPickIsland) throw error;
+  }
+  // Testing fallback: pretend to be in the middle of the chosen island.
+  const { error } = await supabase.rpc('set_my_location', HUB_CENTRES[picked]);
+  if (error) throw error;
+}
+
+/** Upload new photos to the private bucket and save their order. */
+async function savePhotos(uid: string, photos: string[]) {
+  const { data: current } = await supabase.from('photos').select('path').eq('user_id', uid);
+  const paths: string[] = [];
+  for (const [i, uri] of photos.entries()) {
+    if (uri.startsWith('http')) {
+      // Already uploaded (signed link): keep its storage path.
+      const keep = current?.find((c) => uri.includes(encodeURI(c.path)) || uri.includes(c.path));
+      if (keep) paths.push(keep.path);
+      continue;
+    }
+    const body = await (await fetch(uri)).arrayBuffer();
+    const path = `${uid}/${Date.now()}_${i}.jpg`;
+    const { error } = await supabase.storage.from('photos').upload(path, body, { contentType: 'image/jpeg' });
+    if (error) throw error;
+    paths.push(path);
+  }
+
+  await supabase.from('photos').delete().eq('user_id', uid);
+  if (paths.length) {
+    const { error } = await supabase.from('photos').insert(paths.map((path, position) => ({ user_id: uid, path, position })));
+    if (error) throw error;
+  }
+  const removed = (current ?? []).map((c) => c.path).filter((p) => !paths.includes(p));
+  if (removed.length) await supabase.storage.from('photos').remove(removed);
+}
+
+export function toMyProfile(p: DbProfile, photos: string[]): Partial<MyProfile> {
+  return {
+    name: p.name,
+    gender: p.gender,
+    meet: p.meet,
+    level: p.level,
+    location: p.hub_id ?? 'samui',
+    homeClubs: p.home_clubs,
+    availability: p.availability,
+    inTownUntil: p.in_town_until,
+    nextStop: p.next_stop ?? '',
+    bio: p.bio,
+    instagram: p.instagram ?? '',
+    photos,
+  };
+}

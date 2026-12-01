@@ -1,10 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { useAuth } from '@/lib/auth';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { colors, spacing, type } from '@/lib/theme';
 
@@ -22,6 +23,12 @@ function Court() {
 }
 
 export default function WelcomeScreen() {
+  const { loading, session, profile } = useAuth();
+  // Already signed in: go straight in (or finish setting up).
+  if (loading) return <View style={styles.root} />;
+  if (session && profile?.onboarded) return <Redirect href="/swipe" />;
+  if (session && profile) return <Redirect href="/onboarding" />;
+
   return (
     <View style={styles.root}>
       <LinearGradient colors={['#1A2410', colors.bg]} locations={[0, 0.7]} style={StyleSheet.absoluteFill} />

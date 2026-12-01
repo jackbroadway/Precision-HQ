@@ -11,6 +11,8 @@ import { IconButton } from '@/components/icon-button';
 import { PhotoGrid } from '@/components/photo-grid';
 import { select } from '@/lib/haptics';
 import { LEVELS, LOCATIONS } from '@/lib/mock-data';
+import { friendly, saveProfile } from '@/lib/account';
+import { useAuth } from '@/lib/auth';
 import { useApp } from '@/lib/store';
 import { colors, radius, spacing, type } from '@/lib/theme';
 import type { Day, DayPart, Gender, LocationId, MeetPreference, MyProfile, Slot } from '@/types/models';
@@ -30,15 +32,18 @@ const iso = (days: number) => new Date(Date.now() + days * 86400000).toISOString
 
 export default function OnboardingScreen() {
   const { state, updateMe } = useApp();
+  const { profile, pendingBirthdate, refreshProfile } = useAuth();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [p, setP] = useState<MyProfile>({ ...state.me, name: state.me.name === 'You' ? '' : state.me.name });
   const [stay, setStay] = useState<number | null | undefined>(undefined);
   const [step, setStep] = useState(0);
   const set = (patch: Partial<MyProfile>) => setP((x) => ({ ...x, ...patch }));
 
-  const steps: { title: string; sub: string; valid: boolean; body: ReactNode }[] = [
+  const allSteps: { title: string; sub: string; valid: boolean; body: ReactNode; skip?: boolean }[] = [
     {
       title: "What's your first name?",
-      sub: 'This is how you appear on Courted.',
+      sub: 'This is how you appear to other players.',
       valid: p.name.trim().length >= 2,
       body: (
         <TextInput
@@ -81,6 +86,8 @@ export default function OnboardingScreen() {
     },
     {
       title: "What's your padel level?",
+      // After sign up, your level only changes through confirmed results (server side).
+      skip: !!profile,
       sub: 'Be honest. Nobody likes a sandbagger.',
       valid: !!p.level,
       body: (
@@ -208,14 +215,25 @@ export default function OnboardingScreen() {
     },
   ];
 
+  const steps = allSteps.filter((x) => !x.skip);
   const current = steps[step];
   const last = step === steps.length - 1;
   const progress = useAnimatedStyle(() => ({ width: withTiming(`${((step + 1) / steps.length) * 100}%`) }));
 
-  const next = () => {
+  const next = async () => {
     if (!last) { setStep(step + 1); return; }
-    updateMe({ ...p, name: p.name.trim(), bio: p.bio.trim() }, true);
-    router.replace('/swipe');
+    const clean = { ...p, name: p.name.trim(), bio: p.bio.trim() };
+    setSaving(true); setError(null);
+    try {
+      await saveProfile(clean, pendingBirthdate);
+      updateMe(clean, true);
+      await refreshProfile();
+      router.replace('/swipe');
+    } catch (e) {
+      setError(friendly(e));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -236,7 +254,12 @@ export default function OnboardingScreen() {
         </ScrollView>
 
         <View style={styles.footer}>
-          <Button label={last ? 'Start swiping' : 'Continue'} disabled={!current.valid} onPress={next} />
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <Button
+            label={saving ? 'Saving your profile…' : last ? (profile ? 'Save changes' : 'Start swiping') : 'Continue'}
+            disabled={!current.valid || saving}
+            onPress={next}
+          />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -296,5 +319,6 @@ const styles = StyleSheet.create({
   gridDay: { width: 40, ...type.bodyStrong, color: colors.text },
   cell: { flex: 1, height: 44, borderRadius: radius.sm, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   cellOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  error: { ...type.bodyStrong, color: colors.pass, marginBottom: spacing.md },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.md, paddingTop: spacing.sm },
 });

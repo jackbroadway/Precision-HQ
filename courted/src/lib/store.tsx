@@ -312,6 +312,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTimeout(() => dispatch({ type: 'coupleAccepted', inviteId: id }), 2500);
   }, []);
 
+  const updateMe = useCallback((patch: Partial<MyProfile>, onboarded?: boolean) => {
+    dispatch({ type: 'updateMe', patch, onboarded });
+  }, []);
+
   const value = useMemo<Ctx>(
     () => ({
       state,
@@ -326,14 +330,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       resolveResult: (matchId, messageId, agree) => dispatch({ type: 'resolve', matchId, messageId, agree }),
       markRead: (matchId) => dispatch({ type: 'read', matchId }),
       unmatch: (matchId, block) => dispatch({ type: 'unmatch', matchId, block }),
-      updateMe: (patch, onboarded) => dispatch({ type: 'updateMe', patch, onboarded }),
+      updateMe,
       setFilters: (filters) => dispatch({ type: 'filters', filters }),
       resetDeck: () => dispatch({ type: 'resetDeck' }),
       setCouplesOpen: (matchId, open) => dispatch({ type: 'couplesOpen', matchId, open }),
       inviteCouple,
       dismissLevelUp: () => dispatch({ type: 'dismissLevelUp' }),
     }),
-    [state, deck, swipe, sendText, sendSystem, proposeGame, inviteCouple]
+    [state, deck, swipe, sendText, sendSystem, proposeGame, inviteCouple, updateMe]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

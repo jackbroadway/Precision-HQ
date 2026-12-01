@@ -14,6 +14,7 @@ import { BOTTOM_INSET } from '@/lib/layout';
 import { levelLabel, LOCATIONS } from '@/lib/mock-data';
 import { bandProgress, BANDS, levelFor, PROVISIONAL_GAMES } from '@/lib/rating';
 import { inTownLabel } from '@/lib/smart';
+import { useAuth } from '@/lib/auth';
 import { useApp } from '@/lib/store';
 import { colors, radius, spacing, type } from '@/lib/theme';
 import type { MyProfile } from '@/types/models';
@@ -36,6 +37,7 @@ function profileStrength(me: MyProfile) {
 
 export default function ProfileScreen() {
   const { state, updateMe } = useApp();
+  const { signOut, session } = useAuth();
   const me = state.me;
   const [push, setPush] = useState(true);
   const strength = profileStrength(me);
@@ -143,10 +145,10 @@ export default function ProfileScreen() {
           <Text style={styles.rowLabel}>Notifications</Text>
           <Switch value={push} onValueChange={setPush} trackColor={{ true: colors.accent, false: colors.surfaceRaised }} thumbColor="#fff" />
         </View>
-        <Row icon="logout" label="Sign out" danger onPress={() => router.replace('/')} last />
+        <Row icon="logout" label="Sign out" danger onPress={async () => { await signOut(); router.replace('/'); }} last />
       </Group>
 
-      <Text style={styles.footer}>Courted · made for padel people</Text>
+      <Text style={styles.footer}>{session?.user.email ? `Signed in as ${session.user.email}` : 'Not signed in'}</Text>
       <View style={{ height: BOTTOM_INSET }} />
     </Screen>
   );
