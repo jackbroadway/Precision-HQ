@@ -87,7 +87,12 @@ export type GameProposal = {
   bookedBy?: 'me' | 'them';
   startAt?: number; // ms, set when booked (demo can fast forward it)
   result?: GameResult;
+  // Double Date Doubles: the friend each player brings
+  myMate?: Mate;
+  theirMate?: Mate;
 };
+
+export type Mate = { status: 'invited' | 'joined'; name?: string; link?: string };
 
 export type GameDraft = Pick<GameProposal, 'club' | 'date' | 'time' | 'mode' | 'friendly'>;
 

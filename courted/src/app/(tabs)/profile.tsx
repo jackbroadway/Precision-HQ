@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useState } from 'react';
 
 import { Chip } from '@/components/chip';
@@ -15,7 +15,10 @@ import { BOTTOM_INSET } from '@/lib/layout';
 import { levelLabel, LOCATIONS } from '@/lib/mock-data';
 import { bandProgress, BANDS, levelFor, PROVISIONAL_GAMES } from '@/lib/rating';
 import { inTownLabel } from '@/lib/smart';
+import { LOGIN_ENABLED } from '@/lib/account';
 import { useAuth } from '@/lib/auth';
+import { DEMO } from '@/lib/demo';
+import { supabase } from '@/lib/supabase';
 import { useApp } from '@/lib/store';
 import { colors, radius, spacing, type } from '@/lib/theme';
 import type { MyProfile } from '@/types/models';
@@ -38,8 +41,25 @@ function profileStrength(me: MyProfile) {
 }
 
 export default function ProfileScreen() {
-  const { state, updateMe } = useApp();
-  const { signOut, session } = useAuth();
+  const { state, updateMe, resetAll } = useApp();
+  const { signOut, session, profile } = useAuth();
+
+  const signOutAll = async () => { await signOut(); resetAll(); router.replace('/'); };
+
+  // Permanent: server removes photos, then the account, and everything cascades.
+  const deleteAccount = () =>
+    Alert.alert('Delete your account?', 'This permanently deletes your profile, photos, matches and messages. It cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete forever', style: 'destructive', onPress: async () => {
+          if (LOGIN_ENABLED) {
+            const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
+            if (error) { Alert.alert("Couldn't delete your account", 'Check your connection and try again.'); return; }
+          }
+          await signOutAll();
+        },
+      },
+    ]);
   const me = state.me;
   const [push, setPush] = useState(true);
   const strength = profileStrength(me);
@@ -141,6 +161,22 @@ export default function ProfileScreen() {
         <Row icon="shield" label="Blocked" value={`${state.blocked.length}`} last />
       </Group>
 
+      {profile?.is_admin || DEMO ? (
+        <>
+          <SectionLabel>Team</SectionLabel>
+          <Group>
+            <Row icon="flag" label={DEMO ? 'Admin (preview)' : 'Admin'} value="Reports" onPress={() => router.push('/admin')} last />
+          </Group>
+        </>
+      ) : null}
+
+      <SectionLabel>Legal</SectionLabel>
+      <Group>
+        <Row icon="shield" label="Privacy policy" onPress={() => router.push('/legal/privacy')} />
+        <Row icon="globe" label="Terms of use" onPress={() => router.push('/legal/terms')} />
+        <Row icon="people" label="Community guidelines" onPress={() => router.push('/legal/guidelines')} last />
+      </Group>
+
       <SectionLabel>Settings</SectionLabel>
       <Group>
         <View style={styles.row}>
@@ -148,7 +184,8 @@ export default function ProfileScreen() {
           <Text style={styles.rowLabel}>Notifications</Text>
           <Switch value={push} onValueChange={setPush} trackColor={{ true: colors.accent, false: colors.surfaceRaised }} thumbColor="#fff" />
         </View>
-        <Row icon="logout" label="Sign out" danger onPress={async () => { await signOut(); router.replace('/'); }} last />
+        <Row icon="logout" label="Sign out" onPress={signOutAll} />
+        <Row icon="close" label="Delete account" danger onPress={deleteAccount} last />
       </Group>
 
       <Text style={styles.footer}>{session?.user.email ? `Signed in as ${session.user.email}` : 'Preview mode, nothing is saved yet'}</Text>

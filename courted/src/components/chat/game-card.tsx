@@ -3,9 +3,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
+import { DEMO } from '@/lib/demo';
 import { AUTO_CONFIRM, CONFIRM_REMINDER, formatDay, hoursLeft, RESULT_DELAY, startAtFor } from '@/lib/smart';
 import { colors, radius, spacing, type } from '@/lib/theme';
-import type { GameProposal } from '@/types/models';
+import type { GameProposal, Mate } from '@/types/models';
 
 export type GameCardActions = {
   onAccept: () => void;
@@ -16,6 +17,7 @@ export type GameCardActions = {
   onResolve: (agree: boolean) => void;
   onPlayAgain: () => void;
   onFastForward: () => void;
+  onInviteMate: () => void;
 };
 
 type Props = GameCardActions & { game: GameProposal; fromMe: boolean; otherName: string };
@@ -75,6 +77,13 @@ export function GameCard({ game, fromMe, otherName, ...a }: Props) {
       <Line icon="pin" text={game.club} />
       {doubles ? <Line icon="people" text="Bring a mate each, mixed doubles" /> : null}
 
+      {doubles && (phase === 'accepted' || confirmedLook) ? (
+        <View style={styles.mates}>
+          <MateRow who="Your mate" mate={game.myMate} onInvite={a.onInviteMate} />
+          <MateRow who={`${otherName}'s mate`} mate={game.theirMate} />
+        </View>
+      ) : null}
+
       {/* What happens next */}
       {phase === 'countered' ? <Status color={colors.textMuted} text="New time suggested below" /> : null}
 
@@ -103,9 +112,11 @@ export function GameCard({ game, fromMe, otherName, ...a }: Props) {
         <>
           <Status color={colors.like} text={`Confirmed · booked by ${game.bookedBy === 'me' ? 'you' : otherName}`} />
           <Line icon="bell" text="We'll remind you both 1 hour before" />
-          <Pressable onPress={a.onFastForward} hitSlop={8}>
-            <Text style={styles.demo}>Demo: skip to after the game</Text>
-          </Pressable>
+          {DEMO ? (
+            <Pressable onPress={a.onFastForward} hitSlop={8}>
+              <Text style={styles.demo}>Demo: skip to after the game</Text>
+            </Pressable>
+          ) : null}
         </>
       ) : null}
 
@@ -174,6 +185,25 @@ export function GameCard({ game, fromMe, otherName, ...a }: Props) {
   );
 }
 
+function MateRow({ who, mate, onInvite }: { who: string; mate?: Mate; onInvite?: () => void }) {
+  const joined = mate?.status === 'joined';
+  return (
+    <View style={styles.mateRow}>
+      <View style={[styles.mateDot, joined && styles.mateDotOn]}>
+        {joined ? <Icon name="check" size={11} color={colors.onAccent} /> : null}
+      </View>
+      <Text style={styles.mateText} numberOfLines={1}>
+        {who}: {joined ? mate?.name ?? 'joined' : mate ? 'invite sent' : onInvite ? 'not invited' : 'waiting'}
+      </Text>
+      {onInvite && !joined ? (
+        <Pressable onPress={onInvite} hitSlop={8} accessibilityRole="button">
+          <Text style={styles.mateLink}>{mate ? 'Send again' : 'Invite'}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
 function Line({ icon, text }: { icon: 'pin' | 'people' | 'bell'; text: string }) {
   return (
     <View style={styles.line}>
@@ -219,6 +249,12 @@ const styles = StyleSheet.create({
   status: { ...type.small, fontWeight: '700' },
   row: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   stack: { gap: spacing.sm, marginTop: spacing.md },
+  mates: { marginTop: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, gap: spacing.sm },
+  mateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  mateDot: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  mateDotOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  mateText: { ...type.small, color: colors.text, flex: 1 },
+  mateLink: { ...type.small, color: colors.accent, fontWeight: '700' },
   demo: { ...type.small, color: colors.textFaint, textDecorationLine: 'underline', marginTop: spacing.sm },
   result: { marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, gap: 4 },
   resultTitle: { ...type.heading, color: colors.text, fontSize: 18 },

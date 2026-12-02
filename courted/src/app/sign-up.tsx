@@ -152,7 +152,17 @@ export default function SignUpScreen() {
         <View style={styles.footer}>
           {step === 'email' ? <Button label={busy ? 'Sending…' : 'Send code'} disabled={!emailOk || busy} onPress={send} /> : null}
           {step === 'code' ? <Button label={busy ? 'Checking…' : 'Continue'} disabled={code.length < 6 || busy} onPress={verify} /> : null}
-          {step === 'birthday' ? <Button label="Continue" disabled={!adult} onPress={toOnboarding} /> : null}
+          {step === 'birthday' ? (
+            <>
+              <Text style={styles.legal}>
+                By continuing you agree to our{' '}
+                <Text style={styles.link} onPress={() => router.push('/legal/terms')}>Terms</Text>,{' '}
+                <Text style={styles.link} onPress={() => router.push('/legal/privacy')}>Privacy policy</Text> and{' '}
+                <Text style={styles.link} onPress={() => router.push('/legal/guidelines')}>Community guidelines</Text>.
+              </Text>
+              <Button label="Continue" disabled={!adult} onPress={toOnboarding} />
+            </>
+          ) : null}
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -176,5 +186,7 @@ const styles = StyleSheet.create({
   hintRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.sm },
   hint: { ...type.small, color: colors.textMuted, flexShrink: 1 },
   error: { ...type.bodyStrong, color: colors.pass, marginTop: spacing.lg },
+  legal: { ...type.small, color: colors.textMuted, textAlign: 'center', marginBottom: spacing.md },
+  link: { color: colors.text, textDecorationLine: 'underline' },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.md, paddingTop: spacing.sm },
 });

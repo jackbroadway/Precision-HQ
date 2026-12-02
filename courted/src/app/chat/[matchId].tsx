@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert, FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
+  Alert, FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View,
 } from 'react-native';
+import * as ExpoLinking from 'expo-linking';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,15 +17,19 @@ import { Icon, type IconName } from '@/components/icon';
 import { IconButton } from '@/components/icon-button';
 import { Sheet } from '@/components/sheet';
 import { VerifiedBadges } from '@/components/verified-badges';
+import { DEMO } from '@/lib/demo';
 import { success, tap } from '@/lib/haptics';
 import { levelLabel, LOCATIONS, playerById } from '@/lib/mock-data';
-import { compatibility, HOUR, inTownLabel, startAtFor, suggestGame } from '@/lib/smart';
+import { compatibility, formatDay, HOUR, inTownLabel, startAtFor, suggestGame } from '@/lib/smart';
 import { useApp } from '@/lib/store';
 import { colors, radius, spacing, type } from '@/lib/theme';
 import type { GameDraft, GameProposal, Message } from '@/types/models';
 
 // Demo replies so the chat feels alive. Removed once real chat (Supabase Realtime) exists.
 const REPLIES = ['Haha love it 😄', 'Deal. Bring your A game', 'Sounds perfect', "Can't wait, see you on court", 'Ok you are on 🎾'];
+/** Random code for a demo invite link (real ones come from the server). */
+const newToken = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+
 const REPORT_REASONS = ['Fake profile', 'Inappropriate messages', 'Harassment', 'Underage', 'Something else'];
 
 export default function ChatScreen() {
@@ -60,8 +65,9 @@ export default function ChatScreen() {
   const suggestion = suggestGame(state.me, player);
   const { reasons } = compatibility(state.me, player);
 
-  // Demo only: fake the other person typing and replying.
+  // Demo only: fake the other person typing and replying. Does nothing with real accounts.
   const fakeReply = (after: () => void, delay = 1600) => {
+    if (!DEMO) return;
     setTimeout(() => setTyping(true), 500);
     setTimeout(() => { setTyping(false); after(); }, delay);
   };
@@ -96,6 +102,27 @@ export default function ChatScreen() {
     updateGame(match.id, msg.id, { status: 'booked', bookedBy: 'me', startAt: startAtFor(msg.game.date, msg.game.time) });
     success();
     sendSystem(match.id, "Court booked. It's confirmed for both of you, and we'll remind you 1 hour before.");
+    if (msg.game.mode === 'doubles') {
+      fakeReply(() => updateGame(match.id, msg.id, { theirMate: { status: 'joined', name: 'Chris' } }), 3500);
+    }
+  };
+
+  // Bring a mate: share a join link by WhatsApp, iMessage, anything.
+  // (Real accounts: the token comes from create_game_invite on the server.)
+  const inviteMate = async (msg: Extract<Message, { kind: 'game' }>) => {
+    const token = msg.game.myMate?.link ?? newToken();
+    const link = ExpoLinking.createURL(`/invite/${token}`);
+    const g = msg.game;
+    try {
+      const res = await Share.share({
+        message: `Fancy a game? Join me for Double Date Doubles at ${g.club}, ${formatDay(g.date)} at ${g.time}. Tap to join: ${link}`,
+      });
+      if (res.action === Share.dismissedAction) return;
+      updateGame(match.id, msg.id, { myMate: { status: 'invited', link: token } });
+      fakeReply(() => updateGame(match.id, msg.id, { myMate: { status: 'joined', name: 'Sam', link: token } }), 4000);
+    } catch {
+      Alert.alert("Couldn't open sharing", link);
+    }
   };
 
   const claim = (msg: Extract<Message, { kind: 'game' }>, outcome: 'won' | 'lost') => {
@@ -212,6 +239,7 @@ export default function ChatScreen() {
                     onResolve={(agree) => resolveResult(match.id, item.id, agree)}
                     onPlayAgain={() => { setCounterFor(null); setProposeOpen(true); }}
                     onFastForward={() => updateGame(match.id, item.id, { startAt: Date.now() - 3 * HOUR })}
+                    onInviteMate={() => inviteMate(item)}
                   />
                 </Animated.View>
               );

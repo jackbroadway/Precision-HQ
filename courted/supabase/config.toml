@@ -7,3 +7,7 @@ verify_jwt = true
 [functions.persona-webhook]
 # Persona calls this directly and proves who it is with a signature instead.
 verify_jwt = false
+
+[functions.delete-account]
+# The phone calls this with its login token.
+verify_jwt = true

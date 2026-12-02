@@ -4,6 +4,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 
+import { DEMO } from '@/lib/demo';
 import { PLAYERS, playerById } from '@/lib/mock-data';
 import { levelFor, START_RATING, updateRating } from '@/lib/rating';
 import { AUTO_CONFIRM, compatibility, HOUR, overlapDays, suggestGame } from '@/lib/smart';
@@ -106,7 +107,8 @@ type Action =
   | { type: 'couplesOpen'; matchId: string; open: boolean }
   | { type: 'inviteCouple'; invite: CouplesInvite }
   | { type: 'coupleAccepted'; inviteId: string }
-  | { type: 'dismissLevelUp' };
+  | { type: 'dismissLevelUp' }
+  | { type: 'reset' };
 
 function mapGame(s: State, matchId: string, messageId: string, fn: (g: GameProposal) => GameProposal): Record<string, Message[]> {
   return {
@@ -233,6 +235,8 @@ function reducer(s: State, a: Action): State {
       return { ...s, couplesInvites: s.couplesInvites.map((i) => (i.id === a.inviteId ? { ...i, status: 'accepted' } : i)) };
     case 'dismissLevelUp':
       return { ...s, levelUp: null };
+    case 'reset':
+      return initial;
   }
 }
 
@@ -255,6 +259,8 @@ type Ctx = {
   setCouplesOpen: (matchId: string, open: boolean) => void;
   inviteCouple: (matchId: string, coupleId: string) => void;
   dismissLevelUp: () => void;
+  /** Wipe everything on this phone (sign out / account deleted). */
+  resetAll: () => void;
 };
 
 const AppContext = createContext<Ctx | null>(null);
@@ -310,8 +316,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const inviteCouple = useCallback((matchId: string, coupleId: string) => {
     const id = uid();
     dispatch({ type: 'inviteCouple', invite: { id, matchId, coupleId, status: 'sent' } });
-    // Demo: the other couple says yes a moment later.
-    setTimeout(() => dispatch({ type: 'coupleAccepted', inviteId: id }), 2500);
+    // Demo only: the other couple says yes a moment later.
+    if (DEMO) setTimeout(() => dispatch({ type: 'coupleAccepted', inviteId: id }), 2500);
   }, []);
 
   const updateMe = useCallback((patch: Partial<MyProfile>, onboarded?: boolean) => {
@@ -338,6 +344,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCouplesOpen: (matchId, open) => dispatch({ type: 'couplesOpen', matchId, open }),
       inviteCouple,
       dismissLevelUp: () => dispatch({ type: 'dismissLevelUp' }),
+      resetAll: () => dispatch({ type: 'reset' }),
     }),
     [state, deck, swipe, sendText, sendSystem, proposeGame, inviteCouple, updateMe]
   );

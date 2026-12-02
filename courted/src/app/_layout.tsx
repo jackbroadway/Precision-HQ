@@ -28,6 +28,9 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{ gestureEnabled: false, animation: 'fade' }} />
             <Stack.Screen name="chat/[matchId]" />
             <Stack.Screen name="verify" />
+            <Stack.Screen name="admin" />
+            <Stack.Screen name="legal/[doc]" />
+            <Stack.Screen name="invite/[token]" />
             <Stack.Screen name="auth-callback" options={{ animation: 'fade' }} />
           </Stack>
           <LevelUpModal />

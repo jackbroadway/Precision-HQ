@@ -311,4 +311,63 @@ reset role;
 insert into profiles (id, name, birthdate, onboarded, verified, id_verified) values (pg_temp.uid(6), 'Sneaky', '1990-01-01', true, true, true);
 select pg_temp.check((select not verified and not id_verified from profiles where id = pg_temp.uid(6)), 'new profiles can never start verified');
 
+-- ---------------------------------------------------------------------------
+-- Admin reports screen
+-- ---------------------------------------------------------------------------
+set role authenticated;
+select pg_temp.act_as(1);
+select pg_temp.refused($$select * from admin_reports()$$, 'non admin cannot open the reports list');
+select pg_temp.act_as(5);
+insert into reports (reporter, reported, reason) values (auth.uid(), pg_temp.uid(2), 'Harassment');
+select pg_temp.check((select count(*) >= 1 and bool_and(reported_name is not null) from admin_reports(false)), 'admin sees reports with names');
+select id as rep from reports where reason = 'Harassment' \gset
+select admin_dismiss_report(:'rep');
+select pg_temp.check((select status = 'dismissed' from reports where id = :'rep'), 'admin can dismiss a report');
+
+-- ---------------------------------------------------------------------------
+-- Bring a mate invites (doubles)
+-- ---------------------------------------------------------------------------
+reset role;
+-- fresh match between u1 and u3 for a doubles game
+insert into matches (user_a, user_b) values (pg_temp.uid(1), pg_temp.uid(3));
+select id as m2 from matches where user_a = pg_temp.uid(1) and user_b = pg_temp.uid(3) \gset
+update profiles set banned = false;
+set role authenticated;
+select pg_temp.act_as(1);
+select propose_game(:'m2', :'club', now() + interval '2 days', 'solo', false) as gs \gset
+select propose_game(:'m2', :'club', now() + interval '2 days', 'doubles', false) as gd \gset
+select pg_temp.refused(format($$select create_game_invite(%L)$$, :'gd'), 'no mate invites before the game is accepted');
+select pg_temp.act_as(3); select accept_game(:'gd'); select accept_game(:'gs');
+select pg_temp.refused(format($$select create_game_invite(%L)$$, :'gs'), 'solo games have no mate invites');
+select pg_temp.act_as(1);
+select create_game_invite(:'gd') as tok \gset
+select pg_temp.check(create_game_invite(:'gd') = :'tok', 'asking again returns the same link');
+select pg_temp.check(length(:'tok') >= 32, 'invite token is long and random');
+select pg_temp.act_as(4);
+select pg_temp.refused(format($$select create_game_invite(%L)$$, :'gd'), 'outsiders cannot create invites for a game');
+select pg_temp.check((select inviter_name = 'Alex' and club = 'Samui Padel Club' from game_invite_info(:'tok')), 'friend with the link sees club, time and first name');
+select pg_temp.check((select count(*) = 0 from game_invite_info('not-a-real-token')), 'wrong token shows nothing');
+select pg_temp.check((select count(*) = 0 from games), 'friend cannot read the game itself before joining');
+select join_game_invite(:'tok');
+select pg_temp.check((select guest_name = 'Kai' and status = 'joined' from game_guests where token = :'tok'), 'friend joins with their name');
+select pg_temp.act_as(2);
+select pg_temp.refused(format($$select join_game_invite(%L)$$, :'tok'), 'a second person cannot take the same spot');
+select pg_temp.act_as(3);
+select pg_temp.refused(format($$select join_game_invite(%L)$$, :'tok'), 'players in the game cannot join as a mate');
+select pg_temp.check((select count(*) = 1 from game_guests where game_id = :'gd'), 'both players can see who is coming');
+
+-- ---------------------------------------------------------------------------
+-- Account deletion removes everything
+-- ---------------------------------------------------------------------------
+reset role;
+delete from auth.users where id = pg_temp.uid(1);
+select pg_temp.check((select count(*) = 0 from profiles where id = pg_temp.uid(1)), 'deleting the account removes the profile');
+select pg_temp.check((select count(*) = 0 from matches where pg_temp.uid(1) in (user_a, user_b)), 'deleting the account removes matches');
+select pg_temp.check((select count(*) = 0 from swipes where pg_temp.uid(1) in (swiper, swipee)), 'deleting the account removes swipes');
+select pg_temp.check((select count(*) = 0 from games g where g.proposed_by = pg_temp.uid(1)), 'deleting the account removes games');
+select pg_temp.check((select count(*) = 0 from verifications where user_id = pg_temp.uid(1)), 'deleting the account removes verification records');
+insert into reports (reporter, reported, reason, status, reviewed_by) values (pg_temp.uid(2), pg_temp.uid(4), 'Spam', 'dismissed', pg_temp.uid(5));
+delete from auth.users where id = pg_temp.uid(5);
+select pg_temp.check((select reviewed_by is null from reports where reason = 'Spam'), 'reports reviewed by a deleted admin are kept');
+
 \echo ALL TESTS PASSED
