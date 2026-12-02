@@ -75,9 +75,9 @@ export default function DoublesChat() {
         <IconButton icon="back" label="Back" onPress={() => router.back()} />
         <View style={styles.faces}>
           <Avatar name={state.me.name} photo={state.me.photos[0]} size={30} />
-          <View style={styles.ov}><Avatar name={partner} gradient={mine?.partnerGradient} size={30} /></View>
-          <View style={styles.ov}><Avatar name={a} gradient={pair.gradients[0]} size={30} /></View>
-          <View style={styles.ov}><Avatar name={b} gradient={pair.gradients[1]} size={30} /></View>
+          <View style={styles.ov}><Avatar name={partner} photo={mine?.partnerPhoto} gradient={mine?.partnerGradient} size={30} /></View>
+          <View style={styles.ov}><Avatar name={a} photo={pair.photos?.[0]} gradient={pair.gradients[0]} size={30} /></View>
+          <View style={styles.ov}><Avatar name={b} photo={pair.photos?.[1]} gradient={pair.gradients[1]} size={30} /></View>
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.name} numberOfLines={1}>You + {partner} vs {a} + {b}</Text>

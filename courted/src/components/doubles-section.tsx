@@ -30,7 +30,7 @@ export function DoublesSection() {
             <View key={p.key} style={styles.pairRow}>
               <View style={styles.duo}>
                 <Avatar name={state.me.name} photo={state.me.photos[0]} size={40} />
-                <View style={{ marginLeft: -12 }}><Avatar name={p.partnerName} gradient={p.partnerGradient} size={40} /></View>
+                <View style={{ marginLeft: -12 }}><Avatar name={p.partnerName} photo={p.partnerPhoto} gradient={p.partnerGradient} size={40} /></View>
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.name}>You + {p.partnerName}</Text>
@@ -57,8 +57,8 @@ export function DoublesSection() {
             return (
               <Pressable key={d.id} onPress={() => open(d.id)} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
                 <View style={styles.duo}>
-                  <Avatar name={pair.names[0]} gradient={pair.gradients[0]} size={48} />
-                  <View style={{ marginLeft: -16 }}><Avatar name={pair.names[1]} gradient={pair.gradients[1]} size={48} /></View>
+                  <Avatar name={pair.names[0]} photo={pair.photos?.[0]} gradient={pair.gradients[0]} size={48} />
+                  <View style={{ marginLeft: -16 }}><Avatar name={pair.names[1]} photo={pair.photos?.[1]} gradient={pair.gradients[1]} size={48} /></View>
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.name}>{pair.names[0]} & {pair.names[1]}</Text>

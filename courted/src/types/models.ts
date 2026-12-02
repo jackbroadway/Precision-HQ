@@ -118,6 +118,7 @@ export type Pair = {
   ages: [number, number];
   levels: [PadelLevel, PadelLevel];
   gradients: [[string, string], [string, string]];
+  photos?: [string, string];
   location: LocationId;
   distanceMi: number;
   club: string;
@@ -128,7 +129,7 @@ export type Pair = {
 };
 
 /** One of MY pairs: me plus a match who switched on doubles, or my partner. */
-export type MyPair = { key: string; kind: 'matched' | 'couple'; partnerName: string; partnerGradient?: [string, string] };
+export type MyPair = { key: string; kind: 'matched' | 'couple'; partnerName: string; partnerGradient?: [string, string]; partnerPhoto?: string };
 
 export type DoublesMatch = { id: string; pairId: string; myPairKey: string; createdAt: number; unread: boolean };
 

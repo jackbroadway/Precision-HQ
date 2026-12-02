@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { Icon } from '@/components/icon';
+import { Photo } from '@/components/photo';
 import { levelLabel } from '@/lib/mock-data';
 import { colors, radius, spacing } from '@/lib/theme';
 import type { Pair } from '@/types/models';
@@ -15,8 +16,16 @@ export function PairCard({ pair }: { pair: Pair }) {
       <View style={styles.halves}>
         {[0, 1].map((i) => (
           <View key={i} style={styles.half}>
-            <LinearGradient colors={pair.gradients[i]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-            <Text style={styles.watermark}>{pair.names[i].charAt(0)}</Text>
+            <Photo
+              uri={pair.photos?.[i]}
+              style={StyleSheet.absoluteFill}
+              fallback={
+                <>
+                  <LinearGradient colors={pair.gradients[i]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+                  <Text style={styles.watermark}>{pair.names[i].charAt(0)}</Text>
+                </>
+              }
+            />
           </View>
         ))}
       </View>

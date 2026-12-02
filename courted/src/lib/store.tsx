@@ -370,7 +370,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (state.partner?.status === 'linked') list.push({ key: 'partner', kind: 'couple', partnerName: state.partner.name ?? 'Partner' });
     for (const m of state.matches) {
       const p = playerById(m.playerId);
-      if (m.couplesOpen && p) list.push({ key: m.id, kind: 'matched', partnerName: p.name, partnerGradient: p.gradient });
+      if (m.couplesOpen && p) list.push({ key: m.id, kind: 'matched', partnerName: p.name, partnerGradient: p.gradient, partnerPhoto: p.photos[0] });
     }
     return list;
   }, [state.partner, state.matches]);

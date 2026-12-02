@@ -1,10 +1,10 @@
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { Icon, type IconName } from '@/components/icon';
+import { Photo } from '@/components/photo';
 import { levelLabel } from '@/lib/mock-data';
 import { compatibility, inTownLabel, type Reason } from '@/lib/smart';
 import { colors, radius, spacing } from '@/lib/theme';
@@ -23,14 +23,16 @@ export function PlayerCard({ player, me }: { player: Player; me: MyProfile }) {
   const photos = player.photos;
   return (
     <View style={styles.card}>
-      {photos.length > 0 ? (
-        <Image source={{ uri: photos[photo] }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} />
-      ) : (
-        <>
-          <LinearGradient colors={player.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-          <Text style={styles.watermark} numberOfLines={1}>{player.name.charAt(0)}</Text>
-        </>
-      )}
+      <Photo
+        uri={photos[photo]}
+        style={StyleSheet.absoluteFill}
+        fallback={
+          <>
+            <LinearGradient colors={player.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <Text style={styles.watermark} numberOfLines={1}>{player.name.charAt(0)}</Text>
+          </>
+        }
+      />
       {photos.length > 1 ? (
         <>
           <View style={styles.bars}>

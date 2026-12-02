@@ -27,12 +27,12 @@ export function DoublesMatchModal({ pair, myPair, me, onOpen, onClose }: Props) 
             <Animated.View entering={ZoomIn.delay(200).springify()} style={styles.teams}>
               <View style={styles.team}>
                 <Avatar name={me.name} photo={me.photos[0]} size={76} ring />
-                <View style={styles.overlap}><Avatar name={myPair.partnerName} gradient={myPair.partnerGradient} size={76} ring /></View>
+                <View style={styles.overlap}><Avatar name={myPair.partnerName} photo={myPair.partnerPhoto} gradient={myPair.partnerGradient} size={76} ring /></View>
               </View>
               <Text style={styles.vs}>vs</Text>
               <View style={styles.team}>
-                <Avatar name={pair.names[0]} gradient={pair.gradients[0]} size={76} ring />
-                <View style={styles.overlap}><Avatar name={pair.names[1]} gradient={pair.gradients[1]} size={76} ring /></View>
+                <Avatar name={pair.names[0]} photo={pair.photos?.[0]} gradient={pair.gradients[0]} size={76} ring />
+                <View style={styles.overlap}><Avatar name={pair.names[1]} photo={pair.photos?.[1]} gradient={pair.gradients[1]} size={76} ring /></View>
               </View>
             </Animated.View>
 
