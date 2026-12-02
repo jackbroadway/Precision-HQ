@@ -142,3 +142,9 @@ export const CONFIRM_REMINDER = 24 * HOUR; // nudge the other player first
 export function hoursLeft(fromTs: number, windowMs: number): number {
   return Math.max(0, Math.ceil((fromTs + windowMs - Date.now()) / HOUR));
 }
+
+/** Whole hours from now until a time (0 if it has passed or is not set). */
+export function hoursUntil(ts: number | null): number {
+  if (!ts) return 0;
+  return Math.max(0, Math.ceil((ts - Date.now()) / HOUR));
+}

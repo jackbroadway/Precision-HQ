@@ -57,6 +57,7 @@ export type MyProfile = {
   instagram: string;
   verified: boolean; // set by the server only
   idVerified: boolean; // set by the server only
+  relationship: 'single' | 'couple'; // couples only play doubles
 };
 
 export type GameMode = 'solo' | 'doubles';
@@ -109,23 +110,29 @@ export type Match = {
   couplesOpen: boolean; // this pair is open to Double Date Doubles with other couples
 };
 
-export type Couple = {
+/** Two people who play doubles together, as shown in the Doubles deck. */
+export type Pair = {
   id: string;
+  kind: 'matched' | 'couple'; // matched on the app, or a real couple
   names: [string, string];
+  ages: [number, number];
+  levels: [PadelLevel, PadelLevel];
   gradients: [[string, string], [string, string]];
   location: LocationId;
-  level: PadelLevel;
+  distanceMi: number;
   club: string;
   availability: string;
   note: string;
+  verified: boolean;
+  likesYou: boolean; // demo only
 };
 
-export type CouplesInvite = {
-  id: string;
-  matchId: string; // which of my pairs
-  coupleId: string;
-  status: 'sent' | 'accepted';
-};
+/** One of MY pairs: me plus a match who switched on doubles, or my partner. */
+export type MyPair = { key: string; kind: 'matched' | 'couple'; partnerName: string; partnerGradient?: [string, string] };
+
+export type DoublesMatch = { id: string; pairId: string; myPairKey: string; createdAt: number; unread: boolean };
+
+export type ReferralStats = { code: string; qualified: number; pending: number; boostUntil: number | null; founding: boolean };
 
 export type Filters = {
   maxDistanceMi: number;

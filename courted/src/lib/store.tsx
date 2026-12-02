@@ -4,12 +4,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 
-import { DEMO } from '@/lib/demo';
-import { PLAYERS, playerById } from '@/lib/mock-data';
+import { PAIRS, PLAYERS, playerById } from '@/lib/mock-data';
 import { levelFor, START_RATING, updateRating } from '@/lib/rating';
 import { AUTO_CONFIRM, compatibility, HOUR, overlapDays, suggestGame } from '@/lib/smart';
 import type {
-  CouplesInvite, Filters, GameDraft, GameProposal, Match, Message, MyProfile, PadelLevel, Player,
+  DoublesMatch, Filters, GameDraft, GameProposal, Match, Message, MyPair, MyProfile, PadelLevel, Pair, Player, ReferralStats,
 } from '@/types/models';
 
 const DEFAULT_ME: MyProfile = {
@@ -27,6 +26,7 @@ const DEFAULT_ME: MyProfile = {
   instagram: '',
   verified: false,
   idVerified: false,
+  relationship: 'single',
 };
 
 export const DEFAULT_FILTERS: Filters = { maxDistanceMi: 10, minAge: 18, maxAge: 45, levels: [], sameDatesOnly: false };
@@ -43,7 +43,11 @@ type State = {
   messages: Record<string, Message[]>;
   blocked: string[];
   filters: Filters;
-  couplesInvites: CouplesInvite[];
+  partner: { status: 'invited' | 'linked'; name?: string } | null; // real couple partner
+  pairSwiped: Record<string, 'like' | 'pass'>;
+  activePairKey: string | null;
+  doublesMatches: DoublesMatch[];
+  referral: ReferralStats;
 };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -88,7 +92,12 @@ const initial: State = {
   },
   blocked: [],
   filters: DEFAULT_FILTERS,
-  couplesInvites: [],
+  partner: null,
+  pairSwiped: {},
+  activePairKey: null,
+  doublesMatches: [],
+  // Demo numbers; real ones come from my_referral_stats() on the server.
+  referral: { code: 'K7P2QX', qualified: 1, pending: 2, boostUntil: null, founding: false },
 };
 
 type Action =
@@ -105,8 +114,11 @@ type Action =
   | { type: 'filters'; filters: Filters }
   | { type: 'resetDeck' }
   | { type: 'couplesOpen'; matchId: string; open: boolean }
-  | { type: 'inviteCouple'; invite: CouplesInvite }
-  | { type: 'coupleAccepted'; inviteId: string }
+  | { type: 'pairSwipe'; pairId: string; dir: 'like' | 'pass'; doublesMatchId?: string; myPairKey: string }
+  | { type: 'activePair'; key: string }
+  | { type: 'partner'; partner: State['partner'] }
+  | { type: 'readDoubles'; id: string }
+  | { type: 'referralJoined' }
   | { type: 'dismissLevelUp' }
   | { type: 'reset' };
 
@@ -229,10 +241,40 @@ function reducer(s: State, a: Action): State {
     }
     case 'couplesOpen':
       return { ...s, matches: s.matches.map((m) => (m.id === a.matchId ? { ...m, couplesOpen: a.open } : m)) };
-    case 'inviteCouple':
-      return { ...s, couplesInvites: [...s.couplesInvites, a.invite] };
-    case 'coupleAccepted':
-      return { ...s, couplesInvites: s.couplesInvites.map((i) => (i.id === a.inviteId ? { ...i, status: 'accepted' } : i)) };
+    case 'pairSwipe': {
+      const pairSwiped = { ...s.pairSwiped, [a.pairId]: a.dir };
+      if (!a.doublesMatchId) return { ...s, pairSwiped };
+      return {
+        ...s,
+        pairSwiped,
+        doublesMatches: [{ id: a.doublesMatchId, pairId: a.pairId, myPairKey: a.myPairKey, createdAt: Date.now(), unread: true }, ...s.doublesMatches],
+        messages: { ...s.messages, [a.doublesMatchId]: [] },
+      };
+    }
+    case 'activePair':
+      return { ...s, activePairKey: a.key };
+    case 'partner':
+      return {
+        ...s,
+        partner: a.partner,
+        me: a.partner?.status === 'linked' ? { ...s.me, relationship: 'couple' } : s.me,
+      };
+    case 'readDoubles':
+      return { ...s, doublesMatches: s.doublesMatches.map((d) => (d.id === a.id ? { ...d, unread: false } : d)) };
+    case 'referralJoined': {
+      // Demo: a friend finished their profile and passed the selfie check.
+      const qualified = s.referral.qualified + 1;
+      return {
+        ...s,
+        referral: {
+          ...s.referral,
+          qualified,
+          pending: Math.max(0, s.referral.pending - 1),
+          boostUntil: Math.max(s.referral.boostUntil ?? Date.now(), Date.now()) + 24 * 3600000,
+          founding: s.referral.founding || qualified >= 3,
+        },
+      };
+    }
     case 'dismissLevelUp':
       return { ...s, levelUp: null };
     case 'reset':
@@ -257,7 +299,15 @@ type Ctx = {
   setFilters: (f: Filters) => void;
   resetDeck: () => void;
   setCouplesOpen: (matchId: string, open: boolean) => void;
-  inviteCouple: (matchId: string, coupleId: string) => void;
+  myPairs: MyPair[];
+  activePair: MyPair | null;
+  pairDeck: Pair[];
+  /** Returns the doubles match id if both pairs liked each other. */
+  pairSwipe: (pair: Pair, dir: 'like' | 'pass') => string | null;
+  setActivePair: (key: string) => void;
+  setPartner: (p: State['partner']) => void;
+  markDoublesRead: (id: string) => void;
+  simulateReferral: () => void;
   dismissLevelUp: () => void;
   /** Wipe everything on this phone (sign out / account deleted). */
   resetAll: () => void;
@@ -277,6 +327,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const deck = useMemo(() => {
     const { me, swiped, blocked, filters } = state;
     return PLAYERS.filter((p) => {
+      if (me.relationship === 'couple') return false; // couples only play doubles
       if (swiped[p.id] || blocked.includes(p.id)) return false;
       // Never show other islands: Samui users only see Samui, Canggu only Canggu.
       if (p.location !== me.location) return false;
@@ -313,12 +364,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return id;
   }, []);
 
-  const inviteCouple = useCallback((matchId: string, coupleId: string) => {
-    const id = uid();
-    dispatch({ type: 'inviteCouple', invite: { id, matchId, coupleId, status: 'sent' } });
-    // Demo only: the other couple says yes a moment later.
-    if (DEMO) setTimeout(() => dispatch({ type: 'coupleAccepted', inviteId: id }), 2500);
-  }, []);
+  // My pairs: matches where we both switched on doubles, plus a linked partner.
+  const myPairs = useMemo<MyPair[]>(() => {
+    const list: MyPair[] = [];
+    if (state.partner?.status === 'linked') list.push({ key: 'partner', kind: 'couple', partnerName: state.partner.name ?? 'Partner' });
+    for (const m of state.matches) {
+      const p = playerById(m.playerId);
+      if (m.couplesOpen && p) list.push({ key: m.id, kind: 'matched', partnerName: p.name, partnerGradient: p.gradient });
+    }
+    return list;
+  }, [state.partner, state.matches]);
+  const activePair = myPairs.find((p) => p.key === state.activePairKey) ?? myPairs[0] ?? null;
+
+  const pairDeck = useMemo(
+    () => PAIRS.filter((p) => p.location === state.me.location && !state.pairSwiped[p.id] && p.distanceMi <= state.filters.maxDistanceMi),
+    [state.me.location, state.pairSwiped, state.filters.maxDistanceMi]
+  );
+
+  const pairSwipe = useCallback((pair: Pair, dir: 'like' | 'pass') => {
+    if (!activePair) return null;
+    const id = dir === 'like' && pair.likesYou ? `d_${uid()}` : undefined;
+    dispatch({ type: 'pairSwipe', pairId: pair.id, dir, doublesMatchId: id, myPairKey: activePair.key });
+    return id ?? null;
+  }, [activePair]);
 
   const updateMe = useCallback((patch: Partial<MyProfile>, onboarded?: boolean) => {
     dispatch({ type: 'updateMe', patch, onboarded });
@@ -342,11 +410,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setFilters: (filters) => dispatch({ type: 'filters', filters }),
       resetDeck: () => dispatch({ type: 'resetDeck' }),
       setCouplesOpen: (matchId, open) => dispatch({ type: 'couplesOpen', matchId, open }),
-      inviteCouple,
+      myPairs,
+      activePair,
+      pairDeck,
+      pairSwipe,
+      setActivePair: (key) => dispatch({ type: 'activePair', key }),
+      setPartner: (partner) => dispatch({ type: 'partner', partner }),
+      markDoublesRead: (id) => dispatch({ type: 'readDoubles', id }),
+      simulateReferral: () => dispatch({ type: 'referralJoined' }),
       dismissLevelUp: () => dispatch({ type: 'dismissLevelUp' }),
       resetAll: () => dispatch({ type: 'reset' }),
     }),
-    [state, deck, swipe, sendText, sendSystem, proposeGame, inviteCouple, updateMe]
+    [state, deck, swipe, sendText, sendSystem, proposeGame, updateMe, myPairs, activePair, pairDeck, pairSwipe]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

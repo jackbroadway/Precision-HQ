@@ -29,6 +29,9 @@ export default function RootLayout() {
             <Stack.Screen name="chat/[matchId]" />
             <Stack.Screen name="verify" />
             <Stack.Screen name="admin" />
+            <Stack.Screen name="doubles/[id]" />
+            <Stack.Screen name="partner" />
+            <Stack.Screen name="invite-friends" />
             <Stack.Screen name="legal/[doc]" />
             <Stack.Screen name="invite/[token]" />
             <Stack.Screen name="auth-callback" options={{ animation: 'fade' }} />

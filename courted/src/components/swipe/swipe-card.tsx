@@ -1,4 +1,4 @@
-import { useImperativeHandle, type Ref } from 'react';
+import { useImperativeHandle, type ReactNode, type Ref } from 'react';
 import { StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -11,22 +11,19 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { PlayerCard } from '@/components/swipe/player-card';
 import { colors } from '@/lib/theme';
-import type { MyProfile, Player } from '@/types/models';
 
 export type SwipeDir = 'like' | 'pass';
 export type SwipeHandle = { swipe: (dir: SwipeDir) => void };
 
 type Props = {
-  player: Player;
-  me: MyProfile;
+  children: ReactNode; // the card itself (a player, or a pair for doubles)
   onSwiped: (dir: SwipeDir) => void;
   ref?: Ref<SwipeHandle>;
 };
 
-/** The top card of the deck: drag it left to pass, right to like. */
-export function SwipeCard({ player, me, onSwiped, ref }: Props) {
+/** The top card of a deck: drag it left to pass, right to like. */
+export function SwipeCard({ children, onSwiped, ref }: Props) {
   const { width } = useWindowDimensions();
   const threshold = width * 0.28;
   const x = useSharedValue(0);
@@ -76,7 +73,7 @@ export function SwipeCard({ player, me, onSwiped, ref }: Props) {
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[StyleSheet.absoluteFill, cardStyle]}>
-        <PlayerCard player={player} me={me} />
+        {children}
         <Animated.View style={[styles.stamp, styles.likeStamp, likeStyle]}>
           <Text style={[styles.stampText, { color: colors.like }]}>GAME ON</Text>
         </Animated.View>

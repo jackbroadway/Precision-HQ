@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
-import { CouplesSection } from '@/components/couples-section';
+import { DoublesSection } from '@/components/doubles-section';
 import { Icon } from '@/components/icon';
 import { Screen, SectionLabel } from '@/components/screen';
 import { VerifiedBadges } from '@/components/verified-badges';
@@ -40,7 +40,7 @@ function needsAction(msgs: Message[]): string | null {
 
 export default function MatchesScreen() {
   const { state } = useApp();
-  const [tab, setTab] = useState<'singles' | 'couples'>('singles');
+  const [tab, setTab] = useState<'singles' | 'doubles'>('singles');
   const open = (matchId: string) => router.push({ pathname: '/chat/[matchId]', params: { matchId } });
 
   const fresh = state.matches.filter((m) => (state.messages[m.id] ?? []).length === 0);
@@ -54,15 +54,15 @@ export default function MatchesScreen() {
   return (
     <Screen title="Matches" subtitle={`${state.matches.length} people want to play`} scroll>
       <View style={styles.segment}>
-        {(['singles', 'couples'] as const).map((t) => (
+        {(['singles', 'doubles'] as const).map((t) => (
           <Pressable key={t} onPress={() => { select(); setTab(t); }} style={[styles.segBtn, tab === t && styles.segOn]}
             accessibilityRole="tab" accessibilityState={{ selected: tab === t }}>
-            <Text style={[styles.segText, tab === t && styles.segTextOn]}>{t === 'singles' ? 'Singles' : 'Couples'}</Text>
+            <Text style={[styles.segText, tab === t && styles.segTextOn]}>{t === 'singles' ? 'Singles' : 'Doubles'}</Text>
           </Pressable>
         ))}
       </View>
 
-      {tab === 'couples' ? <CouplesSection /> : (
+      {tab === 'doubles' ? <DoublesSection /> : (
         <>
           {upcoming > 0 ? (
             <View style={styles.upcoming}>

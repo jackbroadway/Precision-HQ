@@ -2,7 +2,7 @@
 // before the real Supabase backend exists. Club contact details are
 // PLACEHOLDERS, swap in each club's real booking website / WhatsApp / phone.
 
-import type { Club, Couple, LocationId, PadelLevel, Player } from '@/types/models';
+import type { Club, LocationId, PadelLevel, Pair, Player } from '@/types/models';
 
 export const LOCATIONS: Record<LocationId, { name: string; short: string; clubs: Club[] }> = {
   samui: {
@@ -126,26 +126,33 @@ export const PLAYERS: Player[] = [
 
 export const playerById = (id: string) => PLAYERS.find((p) => p.id === id);
 
-/** Other matched couples open to Double Date Doubles. */
-export const COUPLES: Couple[] = [
+/** Pairs in the Doubles deck: matched singles and real couples. */
+export const PAIRS: Pair[] = [
   {
-    id: 'c1', names: ['Priya', 'Leo'], gradients: [['#FF8FAB', '#C9184A'], ['#48CAE4', '#023E8A']],
-    location: 'samui', level: 'intermediate', club: 'Samui Padel Club', availability: 'Weekend mornings',
-    note: 'Matched last month, looking for a fun rivalry',
+    id: 'c1', kind: 'couple', names: ['Priya', 'Leo'], ages: [29, 31], levels: ['intermediate', 'intermediate'],
+    gradients: [['#FF8FAB', '#C9184A'], ['#48CAE4', '#023E8A']], location: 'samui', distanceMi: 2,
+    club: 'Samui Padel Club', availability: 'Weekend mornings', note: 'Together 3 years, looking for a fun rivalry', verified: true, likesYou: true,
   },
   {
-    id: 'c2', names: ['Emma', 'Diego'], gradients: [['#FFD166', '#EF476F'], ['#06D6A0', '#073B4C']],
-    location: 'samui', level: 'advanced', club: 'Chaweng Courts', availability: 'Weekday evenings',
-    note: 'We take it seriously, then go for tacos',
+    id: 'c2', kind: 'matched', names: ['Emma', 'Diego'], ages: [27, 30], levels: ['advanced', 'advanced'],
+    gradients: [['#FFD166', '#EF476F'], ['#06D6A0', '#073B4C']], location: 'samui', distanceMi: 4,
+    club: 'Chaweng Courts', availability: 'Weekday evenings', note: 'Matched here last month. Serious on court, tacos after', verified: true, likesYou: true,
   },
   {
-    id: 'c3', names: ['Hannah', 'Sam'], gradients: [['#CDB4DB', '#7B2CBF'], ['#F4A261', '#E76F51']],
-    location: 'samui', level: 'improver', club: 'Bophut Padel', availability: 'Saturday afternoons',
-    note: 'Still learning, all about the good vibes',
+    id: 'c3', kind: 'couple', names: ['Hannah', 'Sam'], ages: [33, 34], levels: ['improver', 'beginner'],
+    gradients: [['#CDB4DB', '#7B2CBF'], ['#F4A261', '#E76F51']], location: 'samui', distanceMi: 6,
+    club: 'Bophut Padel', availability: 'Saturday afternoons', note: 'Still learning, all about the good vibes', verified: false, likesYou: false,
   },
   {
-    id: 'c4', names: ['Zoe', 'Marco'], gradients: [['#90E0EF', '#0077B6'], ['#FFB4A2', '#B5838D']],
-    location: 'canggu', level: 'intermediate', club: 'Berawa Padel', availability: 'Sunrise sessions',
-    note: 'Canggu locals, we know the best courts',
+    id: 'c5', kind: 'matched', names: ['Lily', 'Max'], ages: [25, 28], levels: ['intermediate', 'improver'],
+    gradients: [['#B5E48C', '#168AAD'], ['#F9844A', '#9D4EDD']], location: 'samui', distanceMi: 3,
+    club: 'Lamai Padel House', availability: 'Sunset sessions', note: 'Second date was padel, now we want a rival couple', verified: true, likesYou: true,
+  },
+  {
+    id: 'c4', kind: 'couple', names: ['Zoe', 'Marco'], ages: [30, 32], levels: ['intermediate', 'intermediate'],
+    gradients: [['#90E0EF', '#0077B6'], ['#FFB4A2', '#B5838D']], location: 'canggu', distanceMi: 2,
+    club: 'Berawa Padel', availability: 'Sunrise sessions', note: 'Canggu locals, we know the best courts', verified: true, likesYou: true,
   },
 ];
+
+export const pairById = (id: string) => PAIRS.find((p) => p.id === id);

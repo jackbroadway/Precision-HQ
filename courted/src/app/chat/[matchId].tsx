@@ -143,7 +143,7 @@ export default function ChatScreen() {
 
   const toggleCouples = (open: boolean) => {
     setCouplesOpen(match.id, open);
-    if (open) sendSystem(match.id, `You and ${player.name} are open to Couples doubles. Find another couple in Matches, Couples tab.`);
+    if (open) sendSystem(match.id, `You and ${player.name} are now a doubles pair. Find other pairs in Discover, Doubles.`);
   };
 
   const block = () => {
@@ -292,8 +292,8 @@ export default function ChatScreen() {
         <View style={styles.couplesRow}>
           <Icon name="people" size={18} color={colors.accent} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.menuText}>Couples doubles</Text>
-            <Text style={styles.menuSub}>Team up and play another matched couple</Text>
+            <Text style={styles.menuText}>Team up for doubles</Text>
+            <Text style={styles.menuSub}>Play Double Date Doubles together against other pairs</Text>
           </View>
           <Switch
             value={match.couplesOpen}

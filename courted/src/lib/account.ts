@@ -133,6 +133,7 @@ export async function saveProfile(me: MyProfile, birthdate: string | null) {
     next_stop: me.nextStop.trim() || null,
     bio: me.bio.trim(),
     instagram: me.instagram.trim() || null,
+    relationship: me.relationship,
     onboarded: true,
   };
 

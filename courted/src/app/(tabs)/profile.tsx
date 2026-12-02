@@ -86,6 +86,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{name}</Text>
             <VerifiedBadges verified={me.verified} idVerified={me.idVerified} labels />
+            {state.referral.founding ? <Text style={styles.founding}>🏆 Founding player</Text> : null}
             <View style={styles.locRow}>
               <Icon name="pin" size={14} color={colors.accent} />
               <Text style={styles.loc}>{LOCATIONS[me.location].name}</Text>
@@ -98,6 +99,15 @@ export default function ProfileScreen() {
         </View>
         {me.bio ? <Text style={styles.bio}>{me.bio}</Text> : null}
       </View>
+
+      <Pressable onPress={() => router.push('/invite-friends')} style={styles.inviteCard}>
+        <Icon name="sparkles" size={22} color={colors.onAccent} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.inviteTitle}>Invite friends, get Boosts</Text>
+          <Text style={styles.inviteSub}>{`${state.referral.qualified} joined so far. Every friend gets you both a 24 hour Boost.`}</Text>
+        </View>
+        <Icon name="chevron" size={14} color={colors.onAccent} />
+      </Pressable>
 
       <View style={styles.strength}>
         <View style={styles.strengthHead}>
@@ -140,6 +150,12 @@ export default function ProfileScreen() {
         <Row icon="level" label="Level" value={me.level ? levelLabel(me.level) : 'Not set'} />
         <Row icon="court" label="Home clubs" value={me.homeClubs.join(', ') || 'None yet'} />
         <Row icon="clock" label="Free to play" value={`${me.availability.length} slots a week`} last />
+      </Group>
+
+      <SectionLabel>Doubles</SectionLabel>
+      <Group>
+        <Row icon="heart" label="Here for" value={me.relationship === 'couple' ? 'Doubles with partner' : 'Dating'} />
+        <Row icon="people" label="Partner" value={state.partner?.status === 'linked' ? state.partner.name : state.partner ? 'Invite sent' : 'Link partner'} onPress={() => router.push('/partner')} last />
       </Group>
 
       <SectionLabel>Travel</SectionLabel>
@@ -252,5 +268,9 @@ const styles = StyleSheet.create({
   level: { marginTop: spacing.lg, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: spacing.sm },
   levelNext: { ...type.small, color: colors.textMuted },
   footnote: { ...type.small, color: colors.textFaint, marginTop: spacing.sm },
+  founding: { ...type.small, color: colors.gold, fontWeight: '700', marginTop: 4 },
+  inviteCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.accent, marginTop: spacing.lg },
+  inviteTitle: { ...type.bodyStrong, color: colors.onAccent },
+  inviteSub: { ...type.small, color: colors.onAccent, opacity: 0.8 },
   footer: { ...type.small, color: colors.textFaint, textAlign: 'center', marginTop: spacing.xxl },
 });

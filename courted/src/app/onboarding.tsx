@@ -14,6 +14,7 @@ import { LEVELS, LOCATIONS } from '@/lib/mock-data';
 import { friendly, LOGIN_ENABLED, saveProfile } from '@/lib/account';
 import { useAuth } from '@/lib/auth';
 import { useApp } from '@/lib/store';
+import { supabase } from '@/lib/supabase';
 import { colors, radius, spacing, type } from '@/lib/theme';
 import type { Day, DayPart, Gender, LocationId, MeetPreference, MyProfile, Slot } from '@/types/models';
 
@@ -34,6 +35,8 @@ export default function OnboardingScreen() {
   const { state, updateMe } = useApp();
   const { profile, pendingBirthdate, refreshProfile } = useAuth();
   const [saving, setSaving] = useState(false);
+  // Sent to claim_referral() after the profile is saved (real accounts).
+  const [inviteCode, setInviteCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [p, setP] = useState<MyProfile>({ ...state.me, name: state.me.name === 'You' ? '' : state.me.name });
   const [stay, setStay] = useState<number | null | undefined>(undefined);
@@ -66,21 +69,33 @@ export default function OnboardingScreen() {
     {
       title: 'About you',
       sub: 'So we show you the right people.',
-      valid: !!p.gender && !!p.meet,
+      valid: !!p.gender && (p.relationship === 'couple' || !!p.meet),
       body: (
         <>
+          <Text style={styles.label}>{"I'm here for"}</Text>
+          <View style={styles.wrap}>
+            <Chip label="Dating" icon="heart" selected={p.relationship === 'single'} onPress={() => set({ relationship: 'single' })} />
+            <Chip label="Doubles with my partner" icon="people" selected={p.relationship === 'couple'} onPress={() => set({ relationship: 'couple' })} />
+          </View>
+          {p.relationship === 'couple' ? (
+            <Text style={styles.hint}>{"Couples play doubles against other pairs and stay hidden from singles. You'll link your partner after setup."}</Text>
+          ) : null}
           <Text style={styles.label}>I am a</Text>
           <View style={styles.wrap}>
             {(['woman', 'man', 'nonbinary'] as Gender[]).map((g) => (
               <Chip key={g} label={g === 'nonbinary' ? 'Non binary' : g[0].toUpperCase() + g.slice(1)} selected={p.gender === g} onPress={() => set({ gender: g })} />
             ))}
           </View>
-          <Text style={styles.label}>I want to meet</Text>
-          <View style={styles.wrap}>
-            {(['women', 'men', 'everyone'] as MeetPreference[]).map((m) => (
-              <Chip key={m} label={m[0].toUpperCase() + m.slice(1)} selected={p.meet === m} onPress={() => set({ meet: m })} />
-            ))}
-          </View>
+          {p.relationship === 'single' ? (
+            <>
+              <Text style={styles.label}>I want to meet</Text>
+              <View style={styles.wrap}>
+                {(['women', 'men', 'everyone'] as MeetPreference[]).map((m) => (
+                  <Chip key={m} label={m[0].toUpperCase() + m.slice(1)} selected={p.meet === m} onPress={() => set({ meet: m })} />
+                ))}
+              </View>
+            </>
+          ) : null}
         </>
       ),
     },
@@ -200,6 +215,16 @@ export default function OnboardingScreen() {
             placeholderTextColor={colors.textFaint} style={[styles.input, styles.bio]}
           />
           <Text style={styles.counter}>{p.bio.length}/240</Text>
+          {!profile ? (
+            <>
+              <Text style={styles.label}>Invite code (optional)</Text>
+              <TextInput
+                value={inviteCode} onChangeText={(v) => setInviteCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+                placeholder="From a friend? Get a free Boost" placeholderTextColor={colors.textFaint}
+                autoCapitalize="characters" autoCorrect={false} style={styles.input}
+              />
+            </>
+          ) : null}
           <Text style={styles.label}>Instagram (optional)</Text>
           <View style={styles.instaRow}>
             <Text style={styles.at}>@</Text>
@@ -226,9 +251,10 @@ export default function OnboardingScreen() {
     setSaving(true); setError(null);
     try {
       if (LOGIN_ENABLED) await saveProfile(clean, pendingBirthdate);
+      if (LOGIN_ENABLED && inviteCode.length === 6) await supabase.rpc('claim_referral', { code: inviteCode }); // ignore if invalid
       updateMe(clean, true);
       if (LOGIN_ENABLED) await refreshProfile();
-      router.replace('/swipe');
+      router.replace(clean.relationship === 'couple' && !state.partner ? '/partner' : '/swipe');
     } catch (e) {
       setError(friendly(e));
     } finally {
