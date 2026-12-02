@@ -14,8 +14,7 @@ export type Club = {
   name: string;
   area: string;
   // How the club takes bookings. Any of these may be missing.
-  playtomic?: string; // URL
-  website?: string; // URL
+  website?: string; // the club's own booking page (main way to book)
   whatsapp?: string; // international number, digits only
   phone?: string; // international number, digits only
 };

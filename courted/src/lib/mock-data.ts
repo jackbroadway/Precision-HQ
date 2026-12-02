@@ -1,6 +1,6 @@
 // SAMPLE DATA ONLY. Fake players, clubs and couples so the app can be tried
 // before the real Supabase backend exists. Club contact details are
-// PLACEHOLDERS, swap in each club's real Playtomic link / WhatsApp / phone.
+// PLACEHOLDERS, swap in each club's real booking website / WhatsApp / phone.
 
 import type { Club, Couple, LocationId, PadelLevel, Player } from '@/types/models';
 
@@ -9,20 +9,20 @@ export const LOCATIONS: Record<LocationId, { name: string; short: string; clubs:
     name: 'Koh Samui',
     short: 'Samui',
     clubs: [
-      { name: 'Samui Padel Club', area: 'Bophut', playtomic: 'https://playtomic.com', whatsapp: '66800000001' },
-      { name: 'Bophut Padel', area: 'Bophut', whatsapp: '66800000002', phone: '66800000002' },
+      { name: 'Samui Padel Club', area: 'Bophut', website: 'https://example.com', whatsapp: '66800000001' },
+      { name: 'Bophut Padel', area: 'Bophut', website: 'https://example.com', whatsapp: '66800000002', phone: '66800000002' },
       { name: 'Chaweng Courts', area: 'Chaweng', website: 'https://example.com', whatsapp: '66800000003' },
-      { name: 'Lamai Padel House', area: 'Lamai', playtomic: 'https://playtomic.com', phone: '66800000004' },
+      { name: 'Lamai Padel House', area: 'Lamai', website: 'https://example.com', phone: '66800000004' },
     ],
   },
   canggu: {
     name: 'Canggu, Bali',
     short: 'Canggu',
     clubs: [
-      { name: 'Canggu Padel Club', area: 'Canggu', playtomic: 'https://playtomic.com', whatsapp: '62800000001' },
-      { name: 'Berawa Padel', area: 'Berawa', whatsapp: '62800000002' },
+      { name: 'Canggu Padel Club', area: 'Canggu', website: 'https://example.com', whatsapp: '62800000001' },
+      { name: 'Berawa Padel', area: 'Berawa', website: 'https://example.com', whatsapp: '62800000002' },
       { name: 'Pererenan Courts', area: 'Pererenan', website: 'https://example.com', phone: '62800000003' },
-      { name: 'Padel Bali Umalas', area: 'Umalas', playtomic: 'https://playtomic.com', whatsapp: '62800000004' },
+      { name: 'Padel Bali Umalas', area: 'Umalas', website: 'https://example.com', whatsapp: '62800000004' },
     ],
   },
 };

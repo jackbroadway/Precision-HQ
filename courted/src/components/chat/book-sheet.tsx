@@ -12,7 +12,7 @@ type Props = { visible: boolean; game: GameProposal | null; onClose: () => void 
 
 /**
  * "Book this court": opens however the club takes bookings
- * (Playtomic, website, WhatsApp with a ready made message, or a phone call).
+ * (the club's own website first, then WhatsApp with a ready made message, or a phone call).
  */
 export function BookSheet({ visible, game, onClose }: Props) {
   const club = game ? clubByName(game.club) : undefined;
@@ -32,12 +32,11 @@ export function BookSheet({ visible, game, onClose }: Props) {
   };
 
   const options: { icon: IconName; title: string; sub: string; url: string; color: string }[] = [];
-  if (club?.playtomic) options.push({ icon: 'court', title: 'Book on Playtomic', sub: 'See live court times', url: club.playtomic, color: '#2E7DF6' });
+  if (club?.website) options.push({ icon: 'link', title: "Book on the club's website", sub: 'Pick your court and time', url: club.website, color: colors.accent });
   if (club?.whatsapp) options.push({
     icon: 'whatsapp', title: 'Message on WhatsApp', sub: 'We wrote the message for you',
     url: `https://wa.me/${club.whatsapp}?text=${encodeURIComponent(message)}`, color: '#25D366',
   });
-  if (club?.website) options.push({ icon: 'link', title: 'Club website', sub: 'Book online', url: club.website, color: colors.text });
   if (club?.phone) options.push({ icon: 'phone', title: 'Call the club', sub: `+${club.phone}`, url: `tel:+${club.phone}`, color: colors.text });
 
   return (
@@ -54,7 +53,7 @@ export function BookSheet({ visible, game, onClose }: Props) {
         options.map((o) => (
           <Pressable key={o.title} onPress={() => open(o.url)} style={({ pressed }) => [styles.option, pressed && { opacity: 0.7 }]}>
             <View style={[styles.optIcon, { backgroundColor: o.color === colors.text ? colors.surfaceRaised : o.color }]}>
-              <Icon name={o.icon} size={18} color={o.color === colors.text ? colors.text : '#fff'} />
+              <Icon name={o.icon} size={18} color={o.color === colors.text ? colors.text : o.color === colors.accent ? colors.onAccent : '#fff'} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.optTitle}>{o.title}</Text>
