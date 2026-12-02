@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useState } from 'react';
 
 import { Chip } from '@/components/chip';
@@ -9,6 +9,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { IconButton } from '@/components/icon-button';
 import { PhotoGrid } from '@/components/photo-grid';
 import { Screen, SectionLabel } from '@/components/screen';
+import { VerifiedBadges } from '@/components/verified-badges';
 import { tap } from '@/lib/haptics';
 import { BOTTOM_INSET } from '@/lib/layout';
 import { levelLabel, LOCATIONS } from '@/lib/mock-data';
@@ -29,7 +30,8 @@ function profileStrength(me: MyProfile) {
     { done: me.homeClubs.length >= 2, tip: 'Add a second home club for more matches' },
     { done: me.availability.length >= 3, tip: 'Add more free slots so we can suggest games' },
     { done: !!me.nextStop, tip: 'Add your next stop to meet people before you land' },
-    { done: false, tip: 'Verify with a selfie to get the blue tick' },
+    { done: me.verified, tip: 'Verify with a selfie to get the blue tick' },
+    { done: me.idVerified, tip: 'Add an ID check for the gold badge, people trust it most' },
   ];
   const done = checks.filter((c) => c.done).length;
   return { pct: Math.round((done / checks.length) * 100), next: checks.find((c) => !c.done)?.tip };
@@ -63,6 +65,7 @@ export default function ProfileScreen() {
           )}
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{name}</Text>
+            <VerifiedBadges verified={me.verified} idVerified={me.idVerified} labels />
             <View style={styles.locRow}>
               <Icon name="pin" size={14} color={colors.accent} />
               <Text style={styles.loc}>{LOCATIONS[me.location].name}</Text>
@@ -134,7 +137,7 @@ export default function ProfileScreen() {
 
       <SectionLabel>Safety</SectionLabel>
       <Group>
-        <Row icon="verified" label="Selfie verification" value="Coming soon" onPress={() => Alert.alert('Coming soon', 'Verified profiles get a blue tick and more matches.')} />
+        <Row icon="verified" label="Verification" value={me.idVerified ? 'ID verified' : me.verified ? 'Selfie verified' : 'Get verified'} onPress={() => router.push('/verify')} />
         <Row icon="shield" label="Blocked" value={`${state.blocked.length}`} last />
       </Group>
 

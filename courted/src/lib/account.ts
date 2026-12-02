@@ -22,6 +22,8 @@ export type DbProfile = {
   bio: string;
   instagram: string | null;
   onboarded: boolean;
+  verified: boolean;
+  id_verified: boolean;
 };
 
 const HUB_CENTRES: Record<LocationId, { lat: number; lng: number }> = {
@@ -96,7 +98,7 @@ export async function fetchMyProfile(): Promise<DbProfile | null> {
   if (!u.user) return null;
   const { data, error } = await supabase
     .from('profiles')
-    .select('id,name,gender,meet,level,hub_id,home_clubs,availability,in_town_until,next_stop,bio,instagram,onboarded')
+    .select('id,name,gender,meet,level,hub_id,home_clubs,availability,in_town_until,next_stop,bio,instagram,onboarded,verified,id_verified')
     .eq('id', u.user.id)
     .maybeSingle();
   if (error) throw error;
@@ -209,5 +211,7 @@ export function toMyProfile(p: DbProfile, photos: string[]): Partial<MyProfile> 
     bio: p.bio,
     instagram: p.instagram ?? '',
     photos,
+    verified: p.verified,
+    idVerified: p.id_verified,
   };
 }

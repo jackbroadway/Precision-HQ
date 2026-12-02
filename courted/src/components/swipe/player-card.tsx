@@ -51,7 +51,8 @@ export function PlayerCard({ player, me }: { player: Player; me: MyProfile }) {
       <View style={styles.top}>
         <View style={styles.topLeft}>
           <Chip tone="glass" icon="plane" label={inTownLabel(player.inTownUntil)} />
-          {player.verified ? <Chip tone="glass" icon="verified" label="Verified" /> : null}
+          {player.idVerified ? <Chip tone="glass" icon="idcard" label="ID verified" />
+            : player.verified ? <Chip tone="glass" icon="verified" label="Verified" /> : null}
         </View>
         <View style={styles.score}>
           <Text style={styles.scoreNum}>{score}%</Text>

@@ -45,7 +45,7 @@ export const PLAYERS: Player[] = [
   {
     id: 'p1', name: 'Mia', age: 27, gender: 'woman', from: '🇦🇺 Australia', level: 'intermediate', rating: 1220,
     location: 'samui', distanceMi: 1, homeClubs: ['Samui Padel Club', 'Bophut Padel'],
-    availability: ['Tue Evening', 'Thu Evening', 'Sat Morning'], inTownUntil: inDays(24), verified: true,
+    availability: ['Tue Evening', 'Thu Evening', 'Sat Morning'], inTownUntil: inDays(24), verified: true, idVerified: true,
     gradient: ['#FF7A59', '#7B2CBF'], photos: [], instagram: 'mia.plays.padel', likesYou: true,
     bio: 'Designer working remote. Will trade a smoothie bowl for a good lob.',
     prompt: { q: 'My signature shot', a: 'The bandeja. Ask me to show you.' },
@@ -53,7 +53,7 @@ export const PLAYERS: Player[] = [
   {
     id: 'p2', name: 'Lucas', age: 31, gender: 'man', from: '🇧🇷 Brazil', level: 'advanced', rating: 1420,
     location: 'samui', distanceMi: 3, homeClubs: ['Chaweng Courts'],
-    availability: ['Mon Morning', 'Wed Evening', 'Sat Morning', 'Sun Morning'], inTownUntil: null, verified: true,
+    availability: ['Mon Morning', 'Wed Evening', 'Sat Morning', 'Sun Morning'], inTownUntil: null, verified: true, idVerified: true,
     gradient: ['#00C9A7', '#1D3557'], photos: [], instagram: 'lucas.coach', likesYou: true,
     bio: 'Coach by day, sunset chaser by night. I live here, so ask me for spots.',
     prompt: { q: 'Perfect first date', a: 'Early game, then coconut on the beach.' },
@@ -61,7 +61,7 @@ export const PLAYERS: Player[] = [
   {
     id: 'p3', name: 'Sofia', age: 29, gender: 'woman', from: '🇪🇸 Spain', level: 'advanced', rating: 1460,
     location: 'samui', distanceMi: 4, homeClubs: ['Lamai Padel House', 'Samui Padel Club'],
-    availability: ['Thu Evening', 'Fri Evening', 'Sun Morning'], inTownUntil: inDays(60), verified: true,
+    availability: ['Thu Evening', 'Fri Evening', 'Sun Morning'], inTownUntil: inDays(60), verified: true, idVerified: false,
     gradient: ['#F72585', '#3A0CA3'], photos: [], instagram: 'sofi.bandeja', likesYou: false,
     bio: 'Grew up on padel courts in Madrid. Be warned.',
     prompt: { q: 'Looking for', a: 'Someone who laughs when they miss.' },
@@ -69,7 +69,7 @@ export const PLAYERS: Player[] = [
   {
     id: 'p4', name: 'Jack', age: 26, gender: 'man', from: '🇬🇧 UK', level: 'improver', rating: 980,
     location: 'samui', distanceMi: 2, homeClubs: ['Bophut Padel'],
-    availability: ['Tue Evening', 'Sat Morning', 'Sat Afternoon'], inTownUntil: inDays(14), verified: false,
+    availability: ['Tue Evening', 'Sat Morning', 'Sat Afternoon'], inTownUntil: inDays(14), verified: false, idVerified: false,
     gradient: ['#4361EE', '#4CC9F0'], photos: [], likesYou: true,
     bio: 'Two weeks on the island. Bring a mate, I will bring mine. Double Date Doubles?',
     prompt: { q: 'Green flag', a: 'You call your own shots out.' },
@@ -77,7 +77,7 @@ export const PLAYERS: Player[] = [
   {
     id: 'p5', name: 'Ana', age: 33, gender: 'woman', from: '🇵🇹 Portugal', level: 'intermediate', rating: 1180,
     location: 'samui', distanceMi: 6, homeClubs: ['Chaweng Courts', 'Samui Padel Club'],
-    availability: ['Mon Evening', 'Thu Evening', 'Sun Afternoon'], inTownUntil: inDays(40), verified: true,
+    availability: ['Mon Evening', 'Thu Evening', 'Sun Afternoon'], inTownUntil: inDays(40), verified: true, idVerified: false,
     gradient: ['#FFB703', '#FB5607'], photos: [], instagram: 'ana.on.court', likesYou: true,
     bio: 'Product lead, yoga at 7, padel at 6. Yes, pm.',
     prompt: { q: 'After the match', a: 'Thai food and a long chat.' },
@@ -85,7 +85,7 @@ export const PLAYERS: Player[] = [
   {
     id: 'p6', name: 'Noah', age: 28, gender: 'man', from: '🇳🇱 Netherlands', level: 'intermediate', rating: 1150,
     location: 'samui', distanceMi: 3, homeClubs: ['Samui Padel Club'],
-    availability: ['Tue Evening', 'Thu Evening'], inTownUntil: inDays(30), verified: true,
+    availability: ['Tue Evening', 'Thu Evening'], inTownUntil: inDays(30), verified: true, idVerified: false,
     gradient: ['#06D6A0', '#118AB2'], photos: [], likesYou: false,
     bio: 'Builds startups, breaks rackets. Only one of those on purpose.',
     prompt: { q: 'Unpopular opinion', a: 'Glass walls are your friend.' },
@@ -93,7 +93,7 @@ export const PLAYERS: Player[] = [
   {
     id: 'p9', name: 'Elena', age: 30, gender: 'woman', from: '🇮🇹 Italy', level: 'intermediate', rating: 1260,
     location: 'samui', distanceMi: 2, homeClubs: ['Samui Padel Club'],
-    availability: ['Tue Evening', 'Sat Morning'], inTownUntil: inDays(18), verified: true,
+    availability: ['Tue Evening', 'Sat Morning'], inTownUntil: inDays(18), verified: true, idVerified: true,
     gradient: ['#FF006E', '#FFBE0B'], photos: [], instagram: 'elena.smash', likesYou: true,
     bio: 'Architect on sabbatical. Competitive, but I buy the drinks after.',
     prompt: { q: 'My padel crime', a: 'Celebrating a point I did not win.' },
@@ -101,7 +101,7 @@ export const PLAYERS: Player[] = [
   {
     id: 'p10', name: 'Tom', age: 34, gender: 'man', from: '🇮🇪 Ireland', level: 'intermediate', rating: 1190,
     location: 'samui', distanceMi: 18, homeClubs: ['Lamai Padel House'],
-    availability: ['Sat Afternoon', 'Sun Afternoon'], inTownUntil: null, verified: true,
+    availability: ['Sat Afternoon', 'Sun Afternoon'], inTownUntil: null, verified: true, idVerified: false,
     gradient: ['#2EC4B6', '#011627'], photos: [], likesYou: true,
     bio: 'Run a dive shop down south. Worth the drive, I promise.',
     prompt: { q: 'Best island spot', a: 'Lamai at sunset, after a long rally.' },
@@ -109,7 +109,7 @@ export const PLAYERS: Player[] = [
   {
     id: 'p7', name: 'Chloe', age: 25, gender: 'woman', from: '🇫🇷 France', level: 'beginner', rating: 820,
     location: 'canggu', distanceMi: 2, homeClubs: ['Canggu Padel Club'],
-    availability: ['Wed Morning', 'Sat Morning'], inTownUntil: inDays(21), verified: true,
+    availability: ['Wed Morning', 'Sat Morning'], inTownUntil: inDays(21), verified: true, idVerified: false,
     gradient: ['#E63946', '#F1A208'], photos: [], likesYou: true,
     bio: 'New to padel, very into it. Teach me something?',
     prompt: { q: 'Ideal Sunday', a: 'Surf, padel, nap. Repeat.' },
@@ -117,7 +117,7 @@ export const PLAYERS: Player[] = [
   {
     id: 'p8', name: 'Kai', age: 30, gender: 'man', from: '🇺🇸 USA', level: 'advanced', rating: 1380,
     location: 'canggu', distanceMi: 1, homeClubs: ['Berawa Padel', 'Canggu Padel Club'],
-    availability: ['Mon Evening', 'Wed Evening', 'Fri Evening'], inTownUntil: inDays(90), verified: true,
+    availability: ['Mon Evening', 'Wed Evening', 'Fri Evening'], inTownUntil: inDays(90), verified: true, idVerified: true,
     gradient: ['#8338EC', '#3A86FF'], photos: [], likesYou: true,
     bio: 'Ex tennis player, now padel convert. Coffee snob.',
     prompt: { q: 'You will win me over with', a: 'A good drop shot and better banter.' },

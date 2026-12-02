@@ -273,4 +273,42 @@ select pg_temp.refused($$select * from profiles$$, 'signed out: no profiles');
 select pg_temp.refused($$select * from discover()$$, 'signed out: no deck');
 reset role;
 
+-- ---------------------------------------------------------------------------
+-- Selfie and ID verification
+-- ---------------------------------------------------------------------------
+set role authenticated;
+select pg_temp.act_as(1);
+select pg_temp.refused($$update profiles set id_verified = true where id = auth.uid()$$, 'cannot give yourself the ID badge');
+select pg_temp.refused($$insert into verifications (user_id, kind, provider_ref, status) values (auth.uid(), 'id', 'inq_fake', 'approved')$$,
+  'cannot create your own approved verification');
+select pg_temp.refused($$select apply_verification('inq_fake', 'approved')$$, 'apply_verification is server only');
+
+reset role;
+insert into verifications (user_id, kind, provider_ref) values (pg_temp.uid(1), 'id', 'inq_test_id_1');
+set role service_role;
+select apply_verification('inq_test_id_1', 'pending');
+select apply_verification('inq_test_id_1', 'approved');
+reset role;
+select pg_temp.check((select id_verified and verified and id_verified_at is not null from profiles where id = pg_temp.uid(1)),
+  'approved ID check gives the ID badge and the selfie tick');
+set role service_role;
+select apply_verification('inq_test_id_1', 'declined');
+reset role;
+select pg_temp.check((select id_verified from profiles where id = pg_temp.uid(1)) and
+  (select status = 'approved' from verifications where provider_ref = 'inq_test_id_1'),
+  'a late or replayed decline cannot undo an approval');
+
+set role authenticated;
+select pg_temp.act_as(1);
+select pg_temp.check((select count(*) = 1 from verifications), 'you can see your own verification status');
+select pg_temp.act_as(2);
+select pg_temp.check((select count(*) = 0 from verifications), 'nobody else can see your verifications');
+select pg_temp.act_as(3);
+select pg_temp.check((select id_verified = false from discover(25) where id = pg_temp.uid(2)), 'deck shows the ID badge field');
+
+select pg_temp.act_as(6);
+reset role;
+insert into profiles (id, name, birthdate, onboarded, verified, id_verified) values (pg_temp.uid(6), 'Sneaky', '1990-01-01', true, true, true);
+select pg_temp.check((select not verified and not id_verified from profiles where id = pg_temp.uid(6)), 'new profiles can never start verified');
+
 \echo ALL TESTS PASSED

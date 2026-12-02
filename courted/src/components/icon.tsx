@@ -44,6 +44,9 @@ const ICONS = {
   minus: { ios: 'minus', android: 'remove' },
   repeat: { ios: 'arrow.triangle.2.circlepath', android: 'replay' },
   bolt: { ios: 'bolt.fill', android: 'bolt' },
+  idcard: { ios: 'person.text.rectangle.fill', android: 'badge' },
+  camera: { ios: 'camera.fill', android: 'photo_camera' },
+  lock: { ios: 'lock.fill', android: 'lock' },
 } as const satisfies Record<string, SymbolName>;
 
 export type IconName = keyof typeof ICONS;

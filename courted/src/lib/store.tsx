@@ -24,6 +24,8 @@ const DEFAULT_ME: MyProfile = {
   bio: '',
   photos: [],
   instagram: '',
+  verified: false,
+  idVerified: false,
 };
 
 export const DEFAULT_FILTERS: Filters = { maxDistanceMi: 10, minAge: 18, maxAge: 45, levels: [], sameDatesOnly: false };

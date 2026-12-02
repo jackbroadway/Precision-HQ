@@ -6,6 +6,7 @@ import { Avatar } from '@/components/avatar';
 import { CouplesSection } from '@/components/couples-section';
 import { Icon } from '@/components/icon';
 import { Screen, SectionLabel } from '@/components/screen';
+import { VerifiedBadges } from '@/components/verified-badges';
 import { select } from '@/lib/haptics';
 import { BOTTOM_INSET } from '@/lib/layout';
 import { playerById } from '@/lib/mock-data';
@@ -107,7 +108,7 @@ export default function MatchesScreen() {
                     <View style={{ flex: 1 }}>
                       <View style={styles.rowTop}>
                         <Text style={styles.name}>{p.name}</Text>
-                        {p.verified ? <Icon name="verified" size={14} color={colors.accent} /> : null}
+                        <VerifiedBadges verified={p.verified} idVerified={p.idVerified} />
                         {m.couplesOpen ? <Icon name="people" size={14} color={colors.textMuted} /> : null}
                         <Text style={styles.time}>{last ? timeAgo(last.at) : ''}</Text>
                       </View>

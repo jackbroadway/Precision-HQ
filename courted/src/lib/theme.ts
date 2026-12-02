@@ -14,6 +14,7 @@ export const colors = {
   like: '#3DDC97',
   pass: '#FF5C7A',
   gold: '#F5C451',
+  tick: '#3BA7FF', // selfie verified
   overlay: 'rgba(0,0,0,0.6)',
 } as const;
 

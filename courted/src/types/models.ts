@@ -34,7 +34,8 @@ export type Player = {
   homeClubs: string[];
   availability: Slot[];
   inTownUntil: string | null; // ISO date, null = lives here
-  verified: boolean;
+  verified: boolean; // selfie check passed (blue tick)
+  idVerified: boolean; // ID check passed (gold badge)
   gradient: [string, string];
   photos: string[];
   instagram?: string;
@@ -55,6 +56,8 @@ export type MyProfile = {
   bio: string;
   photos: string[]; // local URIs for now, Supabase Storage later
   instagram: string;
+  verified: boolean; // set by the server only
+  idVerified: boolean; // set by the server only
 };
 
 export type GameMode = 'solo' | 'doubles';

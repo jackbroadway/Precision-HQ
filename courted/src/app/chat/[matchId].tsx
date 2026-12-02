@@ -15,6 +15,7 @@ import { Chip } from '@/components/chip';
 import { Icon, type IconName } from '@/components/icon';
 import { IconButton } from '@/components/icon-button';
 import { Sheet } from '@/components/sheet';
+import { VerifiedBadges } from '@/components/verified-badges';
 import { success, tap } from '@/lib/haptics';
 import { levelLabel, LOCATIONS, playerById } from '@/lib/mock-data';
 import { compatibility, HOUR, inTownLabel, startAtFor, suggestGame } from '@/lib/smart';
@@ -156,7 +157,7 @@ export default function ChatScreen() {
         <View style={{ flex: 1 }}>
           <View style={styles.nameRow}>
             <Text style={styles.name}>{player.name}</Text>
-            {player.verified ? <Icon name="verified" size={14} color={colors.accent} /> : null}
+            <VerifiedBadges verified={player.verified} idVerified={player.idVerified} />
           </View>
           <Text style={styles.meta}>{levelLabel(player.level)} · {inTownLabel(player.inTownUntil)}</Text>
         </View>
