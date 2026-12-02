@@ -370,4 +370,84 @@ insert into reports (reporter, reported, reason, status, reviewed_by) values (pg
 delete from auth.users where id = pg_temp.uid(5);
 select pg_temp.check((select reviewed_by is null from reports where reason = 'Spam'), 'reports reviewed by a deleted admin are kept');
 
+-- ---------------------------------------------------------------------------
+-- Doubles: couples, matched pairs, pair swipes, group chat
+-- ---------------------------------------------------------------------------
+reset role;
+insert into auth.users (id) values (pg_temp.uid(7)), (pg_temp.uid(8)), (pg_temp.uid(9));
+set role authenticated;
+select pg_temp.act_as(7); insert into profiles (id, name, birthdate, gender, meet, level, onboarded) values (auth.uid(), 'Leo', '1993-02-02', 'man', 'women', 'intermediate', true); select set_my_location(9.52, 100.02);
+select pg_temp.act_as(8); insert into profiles (id, name, birthdate, gender, meet, level, onboarded) values (auth.uid(), 'Priya', '1995-04-04', 'woman', 'men', 'intermediate', true); select set_my_location(9.51, 100.01);
+select pg_temp.act_as(9); insert into profiles (id, name, birthdate, gender, meet, level, onboarded) values (auth.uid(), 'Sam', '1997-06-06', 'man', 'women', 'improver', true); select set_my_location(9.50, 100.00);
+
+-- Invite rewards
+select pg_temp.act_as(8);
+select referral_code as code8 from profiles where id = auth.uid() \gset
+select pg_temp.check(length(:'code8') = 6, 'everyone gets a 6 character invite code');
+select pg_temp.refused(format($$select claim_referral(%L)$$, :'code8'), 'cannot use your own invite code');
+select pg_temp.act_as(9);
+select pg_temp.refused($$select claim_referral('NOPE00')$$, 'made up invite codes are refused');
+select claim_referral(:'code8');
+select pg_temp.refused(format($$select claim_referral(%L)$$, :'code8'), 'each person can only use one invite code');
+select pg_temp.refused($$select public.qualify_referral(auth.uid())$$, 'phones cannot hand out rewards');
+select pg_temp.check((select status = 'pending' from referrals where referee = auth.uid()), 'friend does not count until verified');
+reset role;
+update profiles set verified = true where id = pg_temp.uid(9);   -- as if the selfie check passed
+select pg_temp.check((select status = 'qualified' from referrals where referee = pg_temp.uid(9)), 'friend counts once profile done and selfie passed');
+select pg_temp.check((select bool_and(boost_until > now() + interval '23 hours') from profiles where id in (pg_temp.uid(8), pg_temp.uid(9))),
+  'both people get a 24 hour Boost');
+set role authenticated;
+select pg_temp.act_as(8);
+select pg_temp.check((select qualified = 1 and pending = 0 from my_referral_stats()), 'inviter sees their reward progress');
+
+-- Real couple links up
+select pg_temp.act_as(7);
+select create_partner_invite() as ptok \gset
+select pg_temp.refused(format($$select accept_partner_invite(%L)$$, :'ptok'), 'cannot accept your own partner link');
+select pg_temp.act_as(8);
+select accept_partner_invite(:'ptok') as couple_pair \gset
+reset role;
+select pg_temp.check((select count(*) = 2 from profiles where id in (pg_temp.uid(7), pg_temp.uid(8)) and relationship = 'couple'), 'linking makes both a couple');
+set role authenticated;
+select pg_temp.act_as(9);
+select pg_temp.refused(format($$select accept_partner_invite(%L)$$, :'ptok'), 'a partner link only works once');
+select pg_temp.act_as(7);
+select pg_temp.check((select count(*) = 0 from discover(50)), 'couples see no singles to date');
+select pg_temp.refused($$insert into swipes (swiper, swipee, liked) values (auth.uid(), pg_temp.uid(2), true)$$, 'couples cannot swipe on singles');
+select pg_temp.act_as(2);
+select pg_temp.check((select count(*) = 0 from discover(50) where id in (pg_temp.uid(7), pg_temp.uid(8))), 'singles never see people in a couple');
+
+-- Two singles match and team up for doubles
+select pg_temp.act_as(3); insert into swipes (swiper, swipee, liked) values (auth.uid(), pg_temp.uid(2), true);
+select pg_temp.act_as(2); insert into swipes (swiper, swipee, liked) values (auth.uid(), pg_temp.uid(3), true);
+select id as m23 from matches where user_a = pg_temp.uid(2) and user_b = pg_temp.uid(3) and unmatched_at is null \gset
+select set_couples_open(:'m23', true);
+select pg_temp.check((select count(*) = 0 from pairs where kind = 'matched' and active), 'one person switching on is not enough');
+select pg_temp.act_as(3); select set_couples_open(:'m23', true);
+select id as matched_pair from pairs where kind = 'matched' and active \gset
+select pg_temp.check(:'matched_pair' is not null, 'both switching on doubles makes them a pair');
+
+-- Pairs swipe on pairs
+select pg_temp.act_as(2);
+select pg_temp.check((select count(*) = 1 from discover_pairs(:'matched_pair', 25) where pair_id = :'couple_pair'), 'doubles deck shows other pairs nearby');
+select pg_temp.check((select count(*) = 0 from discover_pairs(:'couple_pair', 25)), 'browsing as a pair you are not in shows nothing');
+select pg_temp.act_as(9);
+select pg_temp.refused(format($$insert into pair_swipes (swiper_pair, swipee_pair, liked, by_user) values (%L, %L, true, auth.uid())$$, :'matched_pair', :'couple_pair'),
+  'cannot swipe for a pair you are not in');
+select pg_temp.act_as(2);
+insert into pair_swipes (swiper_pair, swipee_pair, liked, by_user) values (:'matched_pair', :'couple_pair', true, auth.uid());
+select pg_temp.check((select count(*) = 0 from doubles_matches), 'one sided pair like is not a match');
+select pg_temp.act_as(7);
+insert into pair_swipes (swiper_pair, swipee_pair, liked, by_user) values (:'couple_pair', :'matched_pair', true, auth.uid());
+select id as dm from doubles_matches limit 1 \gset
+select pg_temp.check(:'dm' is not null, 'both pairs liking each other is a doubles match');
+insert into doubles_messages (doubles_match_id, sender_id, body) values (:'dm', auth.uid(), 'Saturday?');
+select pg_temp.act_as(3);
+select pg_temp.check((select count(*) = 1 from doubles_messages), 'all four players share the group chat');
+select pg_temp.act_as(9);
+select pg_temp.check((select count(*) = 0 from doubles_messages) and (select count(*) = 0 from doubles_matches), 'outsiders cannot see the doubles chat');
+select pg_temp.refused(format($$insert into doubles_messages (doubles_match_id, sender_id, body) values (%L, auth.uid(), 'hi')$$, :'dm'), 'outsiders cannot post in the doubles chat');
+select pg_temp.act_as(3); select set_couples_open(:'m23', false);
+select pg_temp.check((select count(*) = 0 from doubles_messages), 'switching doubles off removes access to the group chat');
+
 \echo ALL TESTS PASSED
