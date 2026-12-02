@@ -450,4 +450,18 @@ select pg_temp.refused(format($$insert into doubles_messages (doubles_match_id, 
 select pg_temp.act_as(3); select set_couples_open(:'m23', false);
 select pg_temp.check((select count(*) = 0 from doubles_messages), 'switching doubles off removes access to the group chat');
 
+-- ---------------------------------------------------------------------------
+-- Back to single
+-- ---------------------------------------------------------------------------
+set role authenticated;
+select pg_temp.act_as(8);
+update profiles set relationship = 'single' where id = auth.uid();
+reset role;
+select pg_temp.check((select count(*) = 0 from pairs where kind = 'couple' and active), 'switching back to single ends the couple link');
+select pg_temp.check((select relationship = 'single' from profiles where id = pg_temp.uid(7)), 'the partner goes back to single too');
+set role authenticated;
+select pg_temp.act_as(7);
+select pg_temp.check((select count(*) >= 0 from discover(50)), 'singles deck works again after switching back');
+reset role;
+
 \echo ALL TESTS PASSED

@@ -217,3 +217,12 @@ export function toMyProfile(p: DbProfile, photos: string[]): Partial<MyProfile> 
     idVerified: p.id_verified,
   };
 }
+
+/** Switch between dating (single) and doubles with a partner. The server unlinks both people when going back to single. */
+export async function saveRelationship(relationship: 'single' | 'couple') {
+  if (!LOGIN_ENABLED) return;
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) return;
+  const { error } = await supabase.from('profiles').update({ relationship }).eq('id', u.user.id);
+  if (error) throw error;
+}

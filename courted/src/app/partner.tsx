@@ -7,6 +7,7 @@ import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { IconButton } from '@/components/icon-button';
+import { saveRelationship } from '@/lib/account';
 import { APP_NAME } from '@/lib/brand';
 import { inviteFromContacts } from '@/lib/contacts';
 import { DEMO } from '@/lib/demo';
@@ -39,10 +40,18 @@ export default function PartnerScreen() {
 
   const pick = async () => { if (await inviteFromContacts(message)) afterSend(); };
 
+  // Picked "with my partner" by mistake (or things changed): back to dating.
+  const backToSingle = async () => {
+    try { await saveRelationship('single'); } catch { Alert.alert("Couldn't save that", 'Check your connection and try again.'); return; }
+    setPartner(null);
+    updateMe({ relationship: 'single' });
+    router.replace('/swipe');
+  };
+
   const unlink = () =>
     Alert.alert('Unlink your partner?', "You'll both go back to being single on the app and your pair is removed from Doubles.", [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Unlink', style: 'destructive', onPress: () => { setPartner(null); updateMe({ relationship: 'single' }); } },
+      { text: 'Unlink', style: 'destructive', onPress: () => { void backToSingle(); } },
     ]);
 
   return (
@@ -78,6 +87,9 @@ export default function PartnerScreen() {
               <Icon name="lock" size={14} color={colors.textMuted} />
               <Text style={styles.privacyText}>We only use the contact you pick to open WhatsApp or a text. We never upload your contacts.</Text>
             </View>
+            <View style={styles.divider} />
+            <Text style={styles.singleText}>Picked this by mistake, or here to date?</Text>
+            <Button label="I'm single, take me to dating" variant="ghost" icon="heart" onPress={backToSingle} />
           </>
         )}
       </View>
@@ -97,6 +109,8 @@ const styles = StyleSheet.create({
   cardText: { ...type.body, color: colors.text, flex: 1, marginLeft: spacing.sm },
   waiting: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: 'rgba(245,196,81,0.1)' },
   waitingText: { ...type.small, color: colors.gold, flex: 1 },
+  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.md },
+  singleText: { ...type.small, color: colors.textMuted, textAlign: 'center' },
   privacy: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   privacyText: { ...type.small, color: colors.textMuted, flex: 1 },
 });

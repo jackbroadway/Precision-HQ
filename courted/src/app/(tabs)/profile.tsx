@@ -15,7 +15,7 @@ import { BOTTOM_INSET } from '@/lib/layout';
 import { levelLabel, LOCATIONS } from '@/lib/mock-data';
 import { bandProgress, BANDS, levelFor, PROVISIONAL_GAMES } from '@/lib/rating';
 import { inTownLabel } from '@/lib/smart';
-import { LOGIN_ENABLED } from '@/lib/account';
+import { LOGIN_ENABLED, saveRelationship } from '@/lib/account';
 import { useAuth } from '@/lib/auth';
 import { DEMO } from '@/lib/demo';
 import { supabase } from '@/lib/supabase';
@@ -41,8 +41,33 @@ function profileStrength(me: MyProfile) {
 }
 
 export default function ProfileScreen() {
-  const { state, updateMe, resetAll } = useApp();
+  const { state, updateMe, resetAll, setPartner } = useApp();
   const { signOut, session, profile } = useAuth();
+
+  // Switch between dating and doubles with a partner.
+  const changeHereFor = () =>
+    Alert.alert("What are you here for?", me.relationship === 'couple' && state.partner?.status === 'linked'
+      ? `Switching to dating unlinks you and ${state.partner.name ?? 'your partner'}. You both go back to single.`
+      : undefined, [
+      {
+        text: 'Dating (single)', onPress: async () => {
+          if (me.relationship === 'single') return;
+          try { await saveRelationship('single'); } catch { Alert.alert("Couldn't save that", 'Try again.'); return; }
+          setPartner(null);
+          updateMe({ relationship: 'single' });
+        },
+      },
+      {
+        text: 'Doubles with my partner', onPress: async () => {
+          if (me.relationship !== 'couple') {
+            try { await saveRelationship('couple'); } catch { Alert.alert("Couldn't save that", 'Try again.'); return; }
+            updateMe({ relationship: 'couple' });
+          }
+          router.push('/partner');
+        },
+      },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
 
   const signOutAll = async () => { await signOut(); resetAll(); router.replace('/'); };
 
@@ -154,7 +179,7 @@ export default function ProfileScreen() {
 
       <SectionLabel>Doubles</SectionLabel>
       <Group>
-        <Row icon="heart" label="Here for" value={me.relationship === 'couple' ? 'Doubles with partner' : 'Dating'} />
+        <Row icon="heart" label="Here for" value={me.relationship === 'couple' ? 'Doubles with partner' : 'Dating'} onPress={changeHereFor} />
         <Row icon="people" label="Partner" value={state.partner?.status === 'linked' ? state.partner.name : state.partner ? 'Invite sent' : 'Link partner'} onPress={() => router.push('/partner')} last />
       </Group>
 

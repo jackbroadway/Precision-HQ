@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { Icon } from '@/components/icon';
@@ -9,7 +9,7 @@ import { colors, radius, spacing } from '@/lib/theme';
 import type { Pair } from '@/types/models';
 
 /** A card in the Doubles deck: two people, side by side. */
-export function PairCard({ pair }: { pair: Pair }) {
+export function PairCard({ pair, onOpen }: { pair: Pair; onOpen?: () => void }) {
   const [a, b] = pair.names;
   return (
     <View style={styles.card}>
@@ -50,6 +50,9 @@ export function PairCard({ pair }: { pair: Pair }) {
         </View>
         <Text style={styles.note} numberOfLines={2}>“{pair.note}”</Text>
       </View>
+      {onOpen ? (
+        <Pressable style={StyleSheet.absoluteFill} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`See ${pair.names[0]} and ${pair.names[1]}'s photos`} />
+      ) : null}
     </View>
   );
 }

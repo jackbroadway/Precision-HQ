@@ -12,6 +12,8 @@ import { FilterSheet } from '@/components/swipe/filter-sheet';
 import { DoublesMatchModal } from '@/components/swipe/doubles-match-modal';
 import { MatchModal } from '@/components/swipe/match-modal';
 import { PairCard } from '@/components/swipe/pair-card';
+import { PhotoViewer } from '@/components/swipe/photo-viewer';
+import { LinearGradient } from 'expo-linear-gradient';
 import { PlayerCard } from '@/components/swipe/player-card';
 import { SwipeCard, type SwipeDir, type SwipeHandle } from '@/components/swipe/swipe-card';
 import { select, success, thud } from '@/lib/haptics';
@@ -33,6 +35,7 @@ export default function SwipeScreen() {
   const [match, setMatch] = useState<{ player: Player; matchId: string } | null>(null);
   const [doublesMatch, setDoublesMatch] = useState<{ pair: Pair; id: string } | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
   const boostHours = hoursUntil(state.referral.boostUntil);
 
   const top = deck[0];
@@ -62,6 +65,17 @@ export default function SwipeScreen() {
   const showSingles = mode === 'singles' && !isCouple;
   const topPair = pairDeck[0];
   const nextPair = pairDeck[1];
+
+  // Full screen photos for whichever card is on top.
+  const viewing = showSingles ? top : mode === 'doubles' && activePair ? topPair : undefined;
+  const viewerPhotos = !viewing ? [] : 'gender' in viewing ? viewing.photos : [...(viewing.photos ?? [])];
+  const viewerGradient = (i: number): [string, string] =>
+    !viewing ? [colors.surface, colors.bg] : 'gender' in viewing ? viewing.gradient : viewing.gradients[i] ?? viewing.gradients[0];
+  const viewerName = (i: number) => (!viewing ? '' : 'gender' in viewing ? viewing.name : viewing.names[i] ?? viewing.names[0]);
+  const decideFromViewer = (dir: SwipeDir) => {
+    setViewerOpen(false);
+    setTimeout(() => cardRef.current?.swipe(dir), 250); // let the viewer close, then fly the card out
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -133,7 +147,7 @@ export default function SwipeScreen() {
                   <View style={[StyleSheet.absoluteFill, styles.behind]} pointerEvents="none"><PairCard pair={nextPair} /></View>
                 ) : null}
                 <SwipeCard key={topPair.id} ref={cardRef} onSwiped={(dir) => onPairSwiped(topPair, dir)}>
-                  <PairCard pair={topPair} />
+                  <PairCard pair={topPair} onOpen={() => setViewerOpen(true)} />
                 </SwipeCard>
               </>
             ) : (
@@ -167,7 +181,7 @@ export default function SwipeScreen() {
               </View>
             ) : null}
             <SwipeCard key={top.id} ref={cardRef} onSwiped={(dir) => onSwiped(top, dir)}>
-              <PlayerCard player={top} me={state.me} />
+              <PlayerCard player={top} me={state.me} onOpen={() => setViewerOpen(true)} />
             </SwipeCard>
           </>
         ) : (
@@ -202,6 +216,20 @@ export default function SwipeScreen() {
       </>
       ) : null}
 
+      <PhotoViewer
+        key={viewing?.id ?? 'none'}
+        visible={viewerOpen && !!viewing}
+        photos={viewerPhotos}
+        fallback={(i) => (
+          <LinearGradient colors={viewerGradient(i)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.viewerFallback]}>
+            <Text style={styles.viewerInitial}>{viewerName(i).charAt(0)}</Text>
+          </LinearGradient>
+        )}
+        onClose={() => setViewerOpen(false)}
+        onPass={() => decideFromViewer('pass')}
+        onLike={() => decideFromViewer('like')}
+      />
+
       <FilterSheet visible={filtersOpen} value={state.filters} location={state.me.location} onApply={setFilters} onClose={() => setFiltersOpen(false)} />
       <MatchModal player={match?.player ?? null} me={state.me} onMessage={() => openChat(false)} onPropose={() => openChat(true)} onClose={() => setMatch(null)} />
       <DoublesMatchModal
@@ -221,6 +249,8 @@ const styles = StyleSheet.create({
   kicker: { ...type.label, color: colors.textMuted },
   locRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   loc: { ...type.heading, color: colors.text, fontSize: 22 },
+  viewerFallback: { alignItems: 'center', justifyContent: 'center' },
+  viewerInitial: { fontSize: 200, fontWeight: '900', color: 'rgba(255,255,255,0.2)' },
   headRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   segment: { flexDirection: 'row', marginHorizontal: spacing.xl, marginBottom: spacing.md, padding: 4, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   segBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: radius.pill },

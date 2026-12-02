@@ -1,5 +1,4 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
@@ -17,14 +16,14 @@ const REASON_ICON: Record<Reason['icon'], IconName> = {
   town: 'plane',
 };
 
-export function PlayerCard({ player, me }: { player: Player; me: MyProfile }) {
+/** onOpen: tapping the card opens the full screen photo viewer. */
+export function PlayerCard({ player, me, onOpen }: { player: Player; me: MyProfile; onOpen?: () => void }) {
   const { score, reasons } = compatibility(me, player);
-  const [photo, setPhoto] = useState(0);
   const photos = player.photos;
   return (
     <View style={styles.card}>
       <Photo
-        uri={photos[photo]}
+        uri={photos[0]}
         style={StyleSheet.absoluteFill}
         fallback={
           <>
@@ -36,11 +35,7 @@ export function PlayerCard({ player, me }: { player: Player; me: MyProfile }) {
       {photos.length > 1 ? (
         <>
           <View style={styles.bars}>
-            {photos.map((_, i) => <View key={i} style={[styles.bar, i === photo && styles.barOn]} />)}
-          </View>
-          <View style={styles.tapZones}>
-            <Pressable style={{ flex: 1 }} onPress={() => setPhoto((i) => Math.max(0, i - 1))} accessibilityLabel="Previous photo" />
-            <Pressable style={{ flex: 1 }} onPress={() => setPhoto((i) => Math.min(photos.length - 1, i + 1))} accessibilityLabel="Next photo" />
+            {photos.map((_, i) => <View key={i} style={[styles.bar, i === 0 && styles.barOn]} />)}
           </View>
         </>
       ) : null}
@@ -96,6 +91,9 @@ export function PlayerCard({ player, me }: { player: Player; me: MyProfile }) {
         <Text style={styles.promptQ}>{player.prompt.q}</Text>
         <Text style={styles.promptA} numberOfLines={2}>{player.prompt.a}</Text>
       </View>
+      {onOpen ? (
+        <Pressable style={StyleSheet.absoluteFill} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`See ${player.name}'s photos`} />
+      ) : null}
     </View>
   );
 }
@@ -109,7 +107,6 @@ const styles = StyleSheet.create({
   bars: { position: 'absolute', top: 8, left: 12, right: 12, flexDirection: 'row', gap: 4, zIndex: 2 },
   bar: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)' },
   barOn: { backgroundColor: '#fff' },
-  tapZones: { position: 'absolute', top: 0, left: 0, right: 0, height: '55%', flexDirection: 'row' },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', padding: spacing.lg },
   topLeft: { gap: spacing.sm, alignItems: 'flex-start' },
   score: {
