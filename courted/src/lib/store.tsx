@@ -17,7 +17,7 @@ const DEFAULT_ME: MyProfile = {
   meet: 'everyone',
   level: 'intermediate',
   location: 'samui',
-  homeClubs: ['Samui Padel Club'],
+  homeClubs: ['Padel Tropical'],
   availability: ['Tue Evening', 'Thu Evening', 'Sat Morning'],
   inTownUntil: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
   nextStop: 'Canggu',
@@ -71,7 +71,7 @@ const initial: State = {
   ],
   messages: {
     m1: [
-      { id: uid(), from: 'them', at: minsAgo(60 * 25), kind: 'text', text: 'Hey! Saw you play at Samui Padel Club 👀' },
+      { id: uid(), from: 'them', at: minsAgo(60 * 25), kind: 'text', text: 'Hey! Saw you play at Padel Tropical 👀' },
       { id: uid(), from: 'me', at: minsAgo(60 * 24), kind: 'text', text: 'Haha guilty. You coach there right?' },
       { id: uid(), from: 'them', at: minsAgo(30), kind: 'text', text: 'I do. Fancy a game this week?' },
       { id: uid(), from: 'them', at: minsAgo(29), kind: 'game', game: { ...lucasGame, mode: 'doubles', status: 'pending' } },
@@ -82,7 +82,7 @@ const initial: State = {
       {
         id: uid(), from: 'me', at: minsAgo(60 * 69), kind: 'game',
         game: {
-          club: 'Samui Padel Club', date: yesterday, time: '6pm', mode: 'solo', friendly: false, status: 'booked',
+          club: 'Padel Tropical', date: yesterday, time: '6pm', mode: 'solo', friendly: false, status: 'booked',
           bookedBy: 'me', startAt: Date.now() - 20 * HOUR,
           result: { claimedBy: 'them', outcome: 'won', claimedAt: Date.now() - 3 * HOUR, state: 'awaiting' },
         },

@@ -147,7 +147,7 @@ select pg_temp.check((select count(*) = 1 from messages where body = 'Hey Mia!')
 -- Games: propose, accept, book, results, levels
 -- ---------------------------------------------------------------------------
 select pg_temp.act_as(1);
-select id as club from clubs where name = 'Samui Padel Club' \gset
+select id as club from clubs where name = 'Padel Tropical' \gset
 select propose_game(:'m1', :'club', now() + interval '1 day', 'solo', false) as g1 \gset
 select pg_temp.refused(format($$select accept_game(%L)$$, :'g1'), 'cannot accept your own invite');
 select pg_temp.refused(format($$select mark_booked(%L)$$, :'g1'), 'cannot book before it is accepted');
@@ -345,7 +345,7 @@ select pg_temp.check(create_game_invite(:'gd') = :'tok', 'asking again returns t
 select pg_temp.check(length(:'tok') >= 32, 'invite token is long and random');
 select pg_temp.act_as(4);
 select pg_temp.refused(format($$select create_game_invite(%L)$$, :'gd'), 'outsiders cannot create invites for a game');
-select pg_temp.check((select inviter_name = 'Alex' and club = 'Samui Padel Club' from game_invite_info(:'tok')), 'friend with the link sees club, time and first name');
+select pg_temp.check((select inviter_name = 'Alex' and club = 'Padel Tropical' from game_invite_info(:'tok')), 'friend with the link sees club, time and first name');
 select pg_temp.check((select count(*) = 0 from game_invite_info('not-a-real-token')), 'wrong token shows nothing');
 select pg_temp.check((select count(*) = 0 from games), 'friend cannot read the game itself before joining');
 select join_game_invite(:'tok');

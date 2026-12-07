@@ -1,6 +1,6 @@
-// SAMPLE DATA ONLY. Fake players, clubs and couples so the app can be tried
-// before the real Supabase backend exists. Club contact details are
-// PLACEHOLDERS, swap in each club's real booking website / WhatsApp / phone.
+// SAMPLE DATA ONLY. Fake players and couples so the app can be tried before
+// the real backend is connected. Koh Samui clubs are real and confirmed;
+// Canggu clubs are still PLACEHOLDERS until confirmed.
 
 import type { Club, LocationId, PadelLevel, Pair, Player } from '@/types/models';
 
@@ -8,11 +8,14 @@ export const LOCATIONS: Record<LocationId, { name: string; short: string; clubs:
   samui: {
     name: 'Koh Samui',
     short: 'Samui',
+    // Confirmed by the founders (club list spreadsheet).
     clubs: [
-      { name: 'Samui Padel Club', area: 'Bophut', website: 'https://example.com', whatsapp: '66800000001' },
-      { name: 'Bophut Padel', area: 'Bophut', website: 'https://example.com', whatsapp: '66800000002', phone: '66800000002' },
-      { name: 'Chaweng Courts', area: 'Chaweng', website: 'https://example.com', whatsapp: '66800000003' },
-      { name: 'Lamai Padel House', area: 'Lamai', website: 'https://example.com', phone: '66800000004' },
+      { name: 'Padel Tropical', area: 'Bophut', website: 'https://padeltropical.com', whatsapp: '66826400740' },
+      { name: 'Padel Samui', area: 'Choeng Mon', website: 'https://www.padelsamui.com/', whatsapp: '66804870878' },
+      { name: 'Prime Padel Samui', area: 'Bophut', website: 'https://primepadelsamui.com' },
+      { name: 'Bantai Padel', area: 'Maenam', website: 'https://openresa.com/club/BantaiPadelSamui' },
+      { name: 'Padel Paradise Lamai', area: 'Lamai', whatsapp: '66801268250' },
+      { name: 'Success Padel Samui', area: 'Bophut', website: 'https://successpadelandpilatessamui.com/padel/' },
     ],
   },
   canggu: {
@@ -53,7 +56,7 @@ const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().
 export const PLAYERS: Player[] = [
   {
     id: 'p1', name: 'Mia', age: 27, gender: 'woman', from: '🇦🇺 Australia', level: 'intermediate', rating: 1220,
-    location: 'samui', distanceMi: 1, homeClubs: ['Samui Padel Club', 'Bophut Padel'],
+    location: 'samui', distanceMi: 1, homeClubs: ['Padel Tropical', 'Prime Padel Samui'],
     availability: ['Tue Evening', 'Thu Evening', 'Sat Morning'], inTownUntil: inDays(24), verified: true, idVerified: true,
     gradient: ['#FF7A59', '#7B2CBF'], photos: [unsplash('1494790108377-be9c29b29330'), unsplashClose('1494790108377-be9c29b29330')], instagram: 'mia.plays.padel', likesYou: true,
     bio: 'Designer working remote. Will trade a smoothie bowl for a good lob.',
@@ -61,7 +64,7 @@ export const PLAYERS: Player[] = [
   },
   {
     id: 'p2', name: 'Lucas', age: 31, gender: 'man', from: '🇧🇷 Brazil', level: 'advanced', rating: 1420,
-    location: 'samui', distanceMi: 3, homeClubs: ['Chaweng Courts'],
+    location: 'samui', distanceMi: 3, homeClubs: ['Padel Samui'],
     availability: ['Mon Morning', 'Wed Evening', 'Sat Morning', 'Sun Morning'], inTownUntil: null, verified: true, idVerified: true,
     gradient: ['#00C9A7', '#1D3557'], photos: [unsplash('1507003211169-0a1dd7228f2d'), unsplashClose('1507003211169-0a1dd7228f2d')], instagram: 'lucas.coach', likesYou: true,
     bio: 'Coach by day, sunset chaser by night. I live here, so ask me for spots.',
@@ -69,7 +72,7 @@ export const PLAYERS: Player[] = [
   },
   {
     id: 'p3', name: 'Sofia', age: 29, gender: 'woman', from: '🇪🇸 Spain', level: 'advanced', rating: 1460,
-    location: 'samui', distanceMi: 4, homeClubs: ['Lamai Padel House', 'Samui Padel Club'],
+    location: 'samui', distanceMi: 4, homeClubs: ['Padel Paradise Lamai', 'Padel Tropical'],
     availability: ['Thu Evening', 'Fri Evening', 'Sun Morning'], inTownUntil: inDays(60), verified: true, idVerified: false,
     gradient: ['#F72585', '#3A0CA3'], photos: [unsplash('1438761681033-6461ffad8d80'), unsplashClose('1438761681033-6461ffad8d80')], instagram: 'sofi.bandeja', likesYou: false,
     bio: 'Grew up on padel courts in Madrid. Be warned.',
@@ -77,7 +80,7 @@ export const PLAYERS: Player[] = [
   },
   {
     id: 'p4', name: 'Jack', age: 26, gender: 'man', from: '🇬🇧 UK', level: 'improver', rating: 980,
-    location: 'samui', distanceMi: 2, homeClubs: ['Bophut Padel'],
+    location: 'samui', distanceMi: 2, homeClubs: ['Prime Padel Samui'],
     availability: ['Tue Evening', 'Sat Morning', 'Sat Afternoon'], inTownUntil: inDays(14), verified: false, idVerified: false,
     gradient: ['#4361EE', '#4CC9F0'], photos: [unsplash('1500648767791-00dcc994a43e'), unsplashClose('1500648767791-00dcc994a43e')], likesYou: true,
     bio: 'Two weeks on the island. Bring a mate, I will bring mine. Double Date Doubles?',
@@ -85,7 +88,7 @@ export const PLAYERS: Player[] = [
   },
   {
     id: 'p5', name: 'Ana', age: 33, gender: 'woman', from: '🇵🇹 Portugal', level: 'intermediate', rating: 1180,
-    location: 'samui', distanceMi: 6, homeClubs: ['Chaweng Courts', 'Samui Padel Club'],
+    location: 'samui', distanceMi: 6, homeClubs: ['Padel Samui', 'Padel Tropical'],
     availability: ['Mon Evening', 'Thu Evening', 'Sun Afternoon'], inTownUntil: inDays(40), verified: true, idVerified: false,
     gradient: ['#FFB703', '#FB5607'], photos: [unsplash('1534528741775-53994a69daeb'), unsplashClose('1534528741775-53994a69daeb')], instagram: 'ana.on.court', likesYou: true,
     bio: 'Product lead, yoga at 7, padel at 6. Yes, pm.',
@@ -93,7 +96,7 @@ export const PLAYERS: Player[] = [
   },
   {
     id: 'p6', name: 'Noah', age: 28, gender: 'man', from: '🇳🇱 Netherlands', level: 'intermediate', rating: 1150,
-    location: 'samui', distanceMi: 3, homeClubs: ['Samui Padel Club'],
+    location: 'samui', distanceMi: 3, homeClubs: ['Padel Tropical'],
     availability: ['Tue Evening', 'Thu Evening'], inTownUntil: inDays(30), verified: true, idVerified: false,
     gradient: ['#06D6A0', '#118AB2'], photos: [unsplash('1506794778202-cad84cf45f1d'), unsplashClose('1506794778202-cad84cf45f1d')], likesYou: false,
     bio: 'Builds startups, breaks rackets. Only one of those on purpose.',
@@ -101,7 +104,7 @@ export const PLAYERS: Player[] = [
   },
   {
     id: 'p9', name: 'Elena', age: 30, gender: 'woman', from: '🇮🇹 Italy', level: 'intermediate', rating: 1260,
-    location: 'samui', distanceMi: 2, homeClubs: ['Samui Padel Club'],
+    location: 'samui', distanceMi: 2, homeClubs: ['Padel Tropical'],
     availability: ['Tue Evening', 'Sat Morning'], inTownUntil: inDays(18), verified: true, idVerified: true,
     gradient: ['#FF006E', '#FFBE0B'], photos: [unsplash('1544005313-94ddf0286df2'), unsplashClose('1544005313-94ddf0286df2')], instagram: 'elena.smash', likesYou: true,
     bio: 'Architect on sabbatical. Competitive, but I buy the drinks after.',
@@ -109,7 +112,7 @@ export const PLAYERS: Player[] = [
   },
   {
     id: 'p10', name: 'Tom', age: 34, gender: 'man', from: '🇮🇪 Ireland', level: 'intermediate', rating: 1190,
-    location: 'samui', distanceMi: 18, homeClubs: ['Lamai Padel House'],
+    location: 'samui', distanceMi: 18, homeClubs: ['Padel Paradise Lamai'],
     availability: ['Sat Afternoon', 'Sun Afternoon'], inTownUntil: null, verified: true, idVerified: false,
     gradient: ['#2EC4B6', '#011627'], photos: [unsplash('1472099645785-5658abf4ff4e'), unsplashClose('1472099645785-5658abf4ff4e')], likesYou: true,
     bio: 'Run a dive shop down south. Worth the drive, I promise.',
@@ -140,22 +143,22 @@ export const PAIRS: Pair[] = [
   {
     id: 'c1', kind: 'couple', names: ['Priya', 'Leo'], ages: [29, 31], levels: ['intermediate', 'intermediate'],
     gradients: [['#FF8FAB', '#C9184A'], ['#48CAE4', '#023E8A']], photos: [unsplash('1524504388940-b1c1722653e1'), unsplash('1539571696357-5a69c17a67c6')], location: 'samui', distanceMi: 2,
-    club: 'Samui Padel Club', availability: 'Weekend mornings', note: 'Together 3 years, looking for a fun rivalry', verified: true, likesYou: true,
+    club: 'Padel Tropical', availability: 'Weekend mornings', note: 'Together 3 years, looking for a fun rivalry', verified: true, likesYou: true,
   },
   {
     id: 'c2', kind: 'matched', names: ['Emma', 'Diego'], ages: [27, 30], levels: ['advanced', 'advanced'],
     gradients: [['#FFD166', '#EF476F'], ['#06D6A0', '#073B4C']], photos: [unsplash('1488426862026-3ee34a7d66df'), unsplash('1492562080023-ab3db95bfbce')], location: 'samui', distanceMi: 4,
-    club: 'Chaweng Courts', availability: 'Weekday evenings', note: 'Matched here last month. Serious on court, tacos after', verified: true, likesYou: true,
+    club: 'Padel Samui', availability: 'Weekday evenings', note: 'Matched here last month. Serious on court, tacos after', verified: true, likesYou: true,
   },
   {
     id: 'c3', kind: 'couple', names: ['Hannah', 'Sam'], ages: [33, 34], levels: ['improver', 'beginner'],
     gradients: [['#CDB4DB', '#7B2CBF'], ['#F4A261', '#E76F51']], photos: [unsplash('1531123897727-8f129e1688ce'), unsplash('1504257432389-52343af06ae3')], location: 'samui', distanceMi: 6,
-    club: 'Bophut Padel', availability: 'Saturday afternoons', note: 'Still learning, all about the good vibes', verified: false, likesYou: false,
+    club: 'Prime Padel Samui', availability: 'Saturday afternoons', note: 'Still learning, all about the good vibes', verified: false, likesYou: false,
   },
   {
     id: 'c5', kind: 'matched', names: ['Lily', 'Max'], ages: [25, 28], levels: ['intermediate', 'improver'],
     gradients: [['#B5E48C', '#168AAD'], ['#F9844A', '#9D4EDD']], photos: [unsplash('1529626455594-4ff0802cfb7e'), unsplash('1531427186611-ecfd6d936c79')], location: 'samui', distanceMi: 3,
-    club: 'Lamai Padel House', availability: 'Sunset sessions', note: 'Second date was padel, now we want a rival couple', verified: true, likesYou: true,
+    club: 'Padel Paradise Lamai', availability: 'Sunset sessions', note: 'Second date was padel, now we want a rival couple', verified: true, likesYou: true,
   },
   {
     id: 'c4', kind: 'couple', names: ['Zoe', 'Marco'], ages: [30, 32], levels: ['intermediate', 'intermediate'],

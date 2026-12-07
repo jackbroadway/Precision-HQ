@@ -16,7 +16,7 @@ import { colors, radius, spacing, type } from '@/lib/theme';
 type Info = { club: string; area: string; starts_at: string; inviter_name: string; already_joined: boolean };
 
 const SAMPLE: Info = {
-  club: 'Samui Padel Club', area: 'Bophut', inviter_name: 'Alex', already_joined: false,
+  club: 'Padel Tropical', area: 'Bophut', inviter_name: 'Alex', already_joined: false,
   starts_at: new Date(Date.now() + 2 * 86400000).toISOString(),
 };
 
