@@ -1,15 +1,15 @@
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { Alert, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
 import { IconButton } from '@/components/icon-button';
+import { InviteButtons } from '@/components/invite-buttons';
 import { saveRelationship } from '@/lib/account';
 import { APP_NAME } from '@/lib/brand';
-import { inviteFromContacts } from '@/lib/contacts';
 import { DEMO } from '@/lib/demo';
 import { success } from '@/lib/haptics';
 import { useApp } from '@/lib/store';
@@ -33,12 +33,6 @@ export default function PartnerScreen() {
     if (DEMO) setTimeout(() => { setPartner({ status: 'linked', name: 'Jess' }); success(); }, 4000);
   };
 
-  const share = async () => {
-    const res = await Share.share({ message: message('you') }).catch(() => null);
-    if (res && res.action !== Share.dismissedAction) afterSend();
-  };
-
-  const pick = async () => { if (await inviteFromContacts(message)) afterSend(); };
 
   // Picked "with my partner" by mistake (or things changed): back to dating.
   const backToSingle = async () => {
@@ -81,12 +75,7 @@ export default function PartnerScreen() {
             {partner?.status === 'invited' ? (
               <View style={styles.waiting}><Icon name="clock" size={16} color={colors.gold} /><Text style={styles.waitingText}>Invite sent. Waiting for your partner to join.</Text></View>
             ) : null}
-            <Button label="Pick from contacts" icon="person" onPress={pick} />
-            <Button label="Share link" variant="secondary" icon="send" onPress={share} />
-            <View style={styles.privacy}>
-              <Icon name="lock" size={14} color={colors.textMuted} />
-              <Text style={styles.privacyText}>We only use the contact you pick to open WhatsApp or a text. We never upload your contacts.</Text>
-            </View>
+            <InviteButtons message={message} link={link} onSent={afterSend} />
             <View style={styles.divider} />
             <Text style={styles.singleText}>Picked this by mistake, or here to date?</Text>
             <Button label="I'm single, take me to dating" variant="ghost" icon="heart" onPress={backToSingle} />

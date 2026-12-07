@@ -1,11 +1,11 @@
 // Invite someone from your phone's contacts.
 // Privacy: the system picker shows your contacts; we only read the ONE person
-// you choose, use it to open WhatsApp or a text, and never store or upload it.
+// you choose, use it to open WhatsApp, and never store or upload it.
 
 import { Contact } from 'expo-contacts';
-import { Alert, Linking, Platform } from 'react-native';
+import { Alert, Linking } from 'react-native';
 
-/** Opens the contact picker, then WhatsApp or a text with the message ready to send. */
+/** Opens the contact picker, then WhatsApp to that person with the message ready to send. */
 export async function inviteFromContacts(message: (firstName: string) => string): Promise<boolean> {
   let picked: Contact | null = null;
   try {
@@ -29,24 +29,12 @@ export async function inviteFromContacts(message: (firstName: string) => string)
     return false;
   }
 
-  return new Promise((resolve) => {
-    Alert.alert(`Invite ${first || 'your friend'}`, 'How do you want to send it?', [
-      {
-        text: 'WhatsApp',
-        onPress: async () => {
-          await Linking.openURL(`https://wa.me/${digits.replace('+', '')}?text=${encodeURIComponent(text)}`).catch(() => {});
-          resolve(true);
-        },
-      },
-      {
-        text: 'Text message',
-        onPress: async () => {
-          const sep = Platform.OS === 'ios' ? '&' : '?';
-          await Linking.openURL(`sms:${digits}${sep}body=${encodeURIComponent(text)}`).catch(() => {});
-          resolve(true);
-        },
-      },
-      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-    ]);
-  });
+  // Always WhatsApp (free over data): no text messages, so no international charges abroad.
+  try {
+    await Linking.openURL(`https://wa.me/${digits.replace('+', '')}?text=${encodeURIComponent(text)}`);
+    return true;
+  } catch {
+    Alert.alert("Couldn't open WhatsApp", 'Try Share invite instead and pick any app.');
+    return false;
+  }
 }

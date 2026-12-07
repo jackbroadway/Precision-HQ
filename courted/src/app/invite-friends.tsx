@@ -1,13 +1,13 @@
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/button';
 import { Icon, type IconName } from '@/components/icon';
 import { IconButton } from '@/components/icon-button';
+import { InviteButtons } from '@/components/invite-buttons';
 import { APP_NAME } from '@/lib/brand';
-import { inviteFromContacts } from '@/lib/contacts';
+import { shareAnywhere } from '@/lib/share';
 import { DEMO } from '@/lib/demo';
 import { success, tap } from '@/lib/haptics';
 import { LOCATIONS } from '@/lib/mock-data';
@@ -39,12 +39,7 @@ export default function InviteFriends() {
     if (DEMO) setTimeout(() => { simulateReferral(); success(); }, 5000);
   };
 
-  const share = async () => {
-    tap();
-    const res = await Share.share({ message: message('there') }).catch(() => null);
-    if (res && res.action !== Share.dismissedAction) afterSend();
-  };
-  const pick = async () => { if (await inviteFromContacts(message)) afterSend(); };
+  const share = async () => { tap(); if (await shareAnywhere(message('there'), link)) afterSend(); };
 
   const next = REWARDS.find((x) => r.qualified < x.at);
   const boostHours = hoursUntil(r.boostUntil);
@@ -70,8 +65,7 @@ export default function InviteFriends() {
         ) : null}
 
         <View style={styles.actions}>
-          <Button label="Pick from contacts" icon="person" onPress={pick} />
-          <Button label="Share my link" variant="secondary" icon="send" onPress={share} />
+          <InviteButtons message={message} link={link} onSent={afterSend} />
         </View>
 
         <Pressable onPress={share} style={styles.codeBox} accessibilityLabel="Your invite code">
@@ -99,7 +93,7 @@ export default function InviteFriends() {
         <View style={styles.note}>
           <Icon name="shield" size={14} color={colors.textMuted} />
           <Text style={styles.noteText}>
-            A friend counts once they finish their profile and pass the selfie check, so it stays real people only. We never upload your contacts.
+            A friend counts once they finish their profile and pass the selfie check, so it stays real people only.
           </Text>
         </View>
         {DEMO ? <Text style={styles.demo}>Preview mode: sample numbers. Sending an invite adds a pretend friend after a few seconds.</Text> : null}
