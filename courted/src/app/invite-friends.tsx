@@ -18,7 +18,7 @@ import { colors, radius, spacing, type } from '@/lib/theme';
 const REWARDS: { at: number; icon: IconName; title: string; text: string }[] = [
   { at: 1, icon: 'bolt', title: '24 hour Boost', text: 'For every friend who joins. Shown first on your island. They get one too.' },
   { at: 3, icon: 'trophy', title: 'Founding player badge', text: 'On your profile for good. Only for the people who built the scene.' },
-  { at: 10, icon: 'sparkles', title: '3 months free Premium', text: 'Unlocked the day Premium launches.' },
+  { at: 10, icon: 'sparkles', title: '1 month free Premium', text: 'Unlocked the day Premium launches.' },
 ];
 
 /**
