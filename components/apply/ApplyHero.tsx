@@ -23,16 +23,6 @@ export function ApplyHero() {
             execute it without second guessing yourself.
           </p>
         </Reveal>
-        <Reveal delay={0.22} className="mx-auto mt-10 max-w-xl">
-          <h2 className="font-heading text-xl text-ink sm:text-2xl">
-            Are you struggling to stay consistent?
-          </h2>
-          <p className="mt-3 font-body text-sm text-ink-muted">
-            That&rsquo;s exactly why I built this mentorship, to hold you
-            accountable until it becomes second nature. Answer a few quick
-            questions below to see if you&rsquo;re a fit.
-          </p>
-        </Reveal>
       </div>
 
       <ApplyWizard embedded />

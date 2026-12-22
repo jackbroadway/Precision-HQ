@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Eyebrow } from "../ui/Eyebrow";
 import { Reveal } from "../ui/Reveal";
 import { trackEvent } from "@/lib/analytics";
@@ -63,12 +69,19 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-type Stage = "question" | "book" | "done";
+const BLOCKER_OPTIONS = [
+  "No clear strategy",
+  "I know the theory but can't execute",
+  "Overtrading or revenge trades",
+  "Not enough time to study the markets",
+];
+
+type Stage = "gate" | "gateFollowup" | "bridge" | "question" | "book" | "done";
 
 export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [stage, setStage] = useState<Stage>("question");
+  const [stage, setStage] = useState<Stage>("gate");
   const [error, setError] = useState("");
   const [submitStatus, setSubmitStatus] = useState<"idle" | "sent" | "error">(
     "idle"
@@ -116,6 +129,16 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
     }
   }
 
+  function chooseConsistency(value: "Yes" | "No") {
+    setAnswers((a) => ({ ...a, consistency: value }));
+    setStage(value === "Yes" ? "bridge" : "gateFollowup");
+  }
+
+  function chooseBlocker(value: string) {
+    setAnswers((a) => ({ ...a, blocker: value }));
+    setStage("bridge");
+  }
+
   function goNext(valueOverride?: string) {
     const value = valueOverride ?? answers[question.key] ?? "";
     const err = validate(value);
@@ -135,7 +158,11 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
     trackEvent("Mentorship Application Submitted", {
       readyToInvest: updated.readyToInvest,
     });
-    submitApplication(updated);
+    submitApplication({
+      ...updated,
+      strugglesConsistency: updated.consistency ?? "",
+      blocker: updated.blocker ?? "",
+    });
     setStage(updated.readyToInvest === "Yes" ? "book" : "done");
   }
 
@@ -152,9 +179,93 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
     }
   }
 
+  const wrapperClass = embedded ? "mt-8" : "section-y container-px";
+
+  function Card({ children }: { children: ReactNode }) {
+    return (
+      <Reveal delay={0.2} className="mx-auto max-w-xl">
+        <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
+          {children}
+        </div>
+      </Reveal>
+    );
+  }
+
+  if (stage === "gate") {
+    return (
+      <section id="apply-form" className={wrapperClass}>
+        <Card>
+          <h3 className="font-heading text-lg text-ink sm:text-xl">
+            Are you struggling to stay consistent?
+          </h3>
+          <div className="mt-6 grid gap-2.5">
+            {(["Yes", "No"] as const).map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => chooseConsistency(opt)}
+                className="min-h-[48px] rounded-sm border border-border px-4 py-3 text-left font-body text-sm text-ink-muted transition-colors hover:border-gold-dim hover:text-ink"
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+        </Card>
+      </section>
+    );
+  }
+
+  if (stage === "gateFollowup") {
+    return (
+      <section id="apply-form" className={wrapperClass}>
+        <Card>
+          <h3 className="font-heading text-lg text-ink sm:text-xl">
+            What&rsquo;s the biggest thing holding you back right now?
+          </h3>
+          <div className="mt-6 grid gap-2.5">
+            {BLOCKER_OPTIONS.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => chooseBlocker(opt)}
+                className="min-h-[48px] rounded-sm border border-border px-4 py-3 text-left font-body text-sm text-ink-muted transition-colors hover:border-gold-dim hover:text-ink"
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+        </Card>
+      </section>
+    );
+  }
+
+  if (stage === "bridge") {
+    const bridgeCopy =
+      answers.consistency === "Yes"
+        ? "This is exactly why I built this mentorship, to hold you accountable until it becomes second nature."
+        : "That's exactly what I help traders fix inside the mentorship. Let's see if it's a fit for you.";
+
+    return (
+      <section id="apply-form" className={wrapperClass}>
+        <Card>
+          <h3 className="font-heading text-lg text-ink sm:text-xl">
+            {bridgeCopy}
+          </h3>
+          <button
+            type="button"
+            onClick={() => setStage("question")}
+            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-gold px-7 py-3 font-heading text-sm uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+          >
+            Continue →
+          </button>
+        </Card>
+      </section>
+    );
+  }
+
   if (stage === "book") {
     return (
-      <section id="apply-form" className={embedded ? "mt-8" : "section-y container-px"}>
+      <section id="apply-form" className={wrapperClass}>
         <div className="mx-auto max-w-xl text-center">
           <Reveal>
             <Eyebrow>Last Step</Eyebrow>
@@ -217,7 +328,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
 
   if (stage === "done") {
     return (
-      <section id="apply-form" className={embedded ? "mt-8" : "section-y container-px"}>
+      <section id="apply-form" className={wrapperClass}>
         <Reveal className="mx-auto max-w-xl rounded-lg border border-gold-dim/40 bg-gold/5 p-10 text-center">
           <h3 className="text-h3 text-gold">Application Received</h3>
           <p className="mt-3 font-body text-sm text-ink-muted">
@@ -236,7 +347,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
   }
 
   return (
-    <section id="apply-form" className={embedded ? "mt-8" : "section-y container-px"}>
+    <section id="apply-form" className={wrapperClass}>
       {!embedded && (
         <div className="mx-auto max-w-xl text-center">
           <Reveal>
@@ -345,6 +456,8 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
       >
         <input type="hidden" name="form-name" value="mentorship-application" />
         <input name="bot-field" />
+        <input name="strugglesConsistency" />
+        <input name="blocker" />
         <input name="fullName" />
         <input name="email" />
         <input name="phone" />
