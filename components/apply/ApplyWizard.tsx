@@ -1,0 +1,352 @@
+"use client";
+
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Eyebrow } from "../ui/Eyebrow";
+import { Reveal } from "../ui/Reveal";
+import { trackEvent } from "@/lib/analytics";
+import { links } from "@/lib/config";
+
+type Question =
+  | {
+      key: string;
+      label: string;
+      type: "text" | "email" | "tel";
+      placeholder: string;
+      autoComplete: string;
+    }
+  | { key: string; label: string; type: "choice"; options: string[] };
+
+const QUESTIONS: Question[] = [
+  {
+    key: "fullName",
+    label: "What's your full name?",
+    type: "text",
+    placeholder: "Your full name",
+    autoComplete: "name",
+  },
+  {
+    key: "email",
+    label: "What's your best email?",
+    type: "email",
+    placeholder: "name@example.com",
+    autoComplete: "email",
+  },
+  {
+    key: "phone",
+    label: "What's your phone number?",
+    type: "tel",
+    placeholder: "+44 7700 900000",
+    autoComplete: "tel",
+  },
+  {
+    key: "country",
+    label: "What country are you from?",
+    type: "text",
+    placeholder: "e.g. United Kingdom",
+    autoComplete: "country-name",
+  },
+  {
+    key: "experience",
+    label: "How long have you been trading?",
+    type: "choice",
+    options: [
+      "Beginner (0 to 3 months)",
+      "Intermediate (3 to 12 months)",
+      "Advanced (1+ year)",
+    ],
+  },
+  {
+    key: "readyToInvest",
+    label: "Are you ready to invest in your trading education?",
+    type: "choice",
+    options: ["Yes", "No"],
+  },
+];
+
+type Stage = "question" | "book" | "done";
+
+export function ApplyWizard() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [stage, setStage] = useState<Stage>("question");
+  const [error, setError] = useState("");
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "sent" | "error">(
+    "idle"
+  );
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const question = QUESTIONS[step];
+  const isLast = step === QUESTIONS.length - 1;
+
+  useEffect(() => {
+    if (stage === "question") inputRef.current?.focus();
+  }, [step, stage]);
+
+  function setAnswer(value: string) {
+    setAnswers((a) => ({ ...a, [question.key]: value }));
+  }
+
+  function validate(value: string) {
+    if (!value.trim())
+      return question.type === "choice"
+        ? "Pick one to carry on."
+        : "Fill this in to carry on.";
+    if (question.type === "email" && !/^\S+@\S+\.\S+$/.test(value))
+      return "That email doesn't look right.";
+    if (question.type === "tel" && value.replace(/\D/g, "").length < 8)
+      return "Add your full number with country code.";
+    return "";
+  }
+
+  async function submitApplication(final: Record<string, string>) {
+    const encoded = new URLSearchParams({
+      "form-name": "mentorship-application",
+      ...final,
+    }).toString();
+    try {
+      const res = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: encoded,
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setSubmitStatus("sent");
+    } catch {
+      setSubmitStatus("error");
+    }
+  }
+
+  function goNext(valueOverride?: string) {
+    const value = valueOverride ?? answers[question.key] ?? "";
+    const err = validate(value);
+    if (err) {
+      setError(err);
+      return;
+    }
+    setError("");
+    const updated = { ...answers, [question.key]: value };
+    setAnswers(updated);
+
+    if (!isLast) {
+      setStep((s) => s + 1);
+      return;
+    }
+
+    trackEvent("Mentorship Application Submitted", {
+      readyToInvest: updated.readyToInvest,
+    });
+    submitApplication(updated);
+    setStage(updated.readyToInvest === "Yes" ? "book" : "done");
+  }
+
+  function goBack() {
+    if (step === 0) return;
+    setError("");
+    setStep((s) => s - 1);
+  }
+
+  function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      goNext();
+    }
+  }
+
+  if (stage === "book") {
+    return (
+      <section id="apply-form" className="section-y container-px">
+        <div className="mx-auto max-w-xl text-center">
+          <Reveal>
+            <Eyebrow>Last Step</Eyebrow>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <h2 className="mt-4 text-h2 text-ink">
+              Great, you look like a fit.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.14}>
+            <p className="mt-3 font-body text-sm text-ink-muted">
+              Pick a time below for your onboarding call.
+            </p>
+          </Reveal>
+        </div>
+
+        <Reveal
+          delay={0.2}
+          className="mx-auto mt-8 max-w-xl overflow-hidden rounded-lg border border-border bg-surface"
+        >
+          {links.mentorshipBookingUrl ? (
+            <iframe
+              src={links.mentorshipBookingUrl}
+              className="h-[720px] w-full"
+              title="Book your onboarding call"
+            />
+          ) : (
+            <div className="p-8 text-center sm:p-10">
+              <p className="font-body text-sm text-ink-muted">
+                Thanks, that&rsquo;s submitted. I&rsquo;ll message you
+                directly to find a time for your call.
+              </p>
+              <a
+                href={links.telegramCommunity}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("Button Click", {
+                    label: "Message Me On Telegram",
+                    href: links.telegramCommunity,
+                  })
+                }
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-gold px-7 py-3.5 font-heading text-base uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+              >
+                Message Me On Telegram
+              </a>
+            </div>
+          )}
+        </Reveal>
+
+        {submitStatus === "error" && (
+          <p className="mt-4 text-center font-body text-sm text-danger">
+            Something went wrong sending your application. Please message
+            @broadfxsupport directly instead.
+          </p>
+        )}
+      </section>
+    );
+  }
+
+  if (stage === "done") {
+    return (
+      <section id="apply-form" className="section-y container-px">
+        <Reveal className="mx-auto max-w-xl rounded-lg border border-gold-dim/40 bg-gold/5 p-10 text-center">
+          <h3 className="text-h3 text-gold">Application Received</h3>
+          <p className="mt-3 font-body text-sm text-ink-muted">
+            Thanks for applying. I read every submission myself and will
+            reach out personally if it&rsquo;s a good fit.
+          </p>
+        </Reveal>
+        {submitStatus === "error" && (
+          <p className="mt-4 text-center font-body text-sm text-danger">
+            Something went wrong sending your application. Please message
+            @broadfxsupport directly instead.
+          </p>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <section id="apply-form" className="section-y container-px">
+      <div className="mx-auto max-w-xl text-center">
+        <Reveal>
+          <Eyebrow>Ready To Get Started?</Eyebrow>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <h2 className="mt-4 text-h2 text-ink">Apply For Mentorship</h2>
+        </Reveal>
+        <Reveal delay={0.14}>
+          <p className="mt-3 font-body text-sm text-ink-muted">
+            Seven quick questions. I read every application myself.
+          </p>
+        </Reveal>
+      </div>
+
+      <Reveal delay={0.2} className="mx-auto mt-10 max-w-xl">
+        <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
+          <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wide text-ink-faint">
+            <span>
+              Question {step + 1} of {QUESTIONS.length}
+            </span>
+            {step > 0 && (
+              <button
+                type="button"
+                onClick={goBack}
+                className="text-ink-faint transition-colors hover:text-gold"
+              >
+                ← Back
+              </button>
+            )}
+          </div>
+
+          <h3 className="mt-6 font-heading text-lg text-ink sm:text-xl">
+            {question.label}
+          </h3>
+
+          {question.type === "choice" ? (
+            <div className="mt-6 grid gap-2.5">
+              {question.options.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => {
+                    setAnswer(opt);
+                    goNext(opt);
+                  }}
+                  className={`min-h-[48px] rounded-sm border px-4 py-3 text-left font-body text-sm transition-colors ${
+                    answers[question.key] === opt
+                      ? "border-gold bg-gold/10 text-ink"
+                      : "border-border text-ink-muted hover:border-gold-dim hover:text-ink"
+                  }`}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <input
+              ref={inputRef}
+              type={question.type}
+              value={answers[question.key] ?? ""}
+              onChange={(e) => setAnswer(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={question.placeholder}
+              autoComplete={question.autoComplete}
+              className="mt-6 w-full border-b border-border-strong bg-transparent pb-2 font-body text-lg text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+            />
+          )}
+
+          {error && (
+            <p className="mt-3 font-body text-sm text-danger">{error}</p>
+          )}
+
+          {question.type !== "choice" && (
+            <button
+              type="button"
+              onClick={() => goNext()}
+              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-gold px-7 py-3 font-heading text-sm uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+            >
+              OK →
+            </button>
+          )}
+        </div>
+      </Reveal>
+
+      <p className="mx-auto mt-4 max-w-xl text-center font-mono text-xs text-ink-faint">
+        Spaces are limited. I&rsquo;ll be in touch personally within a few
+        days.
+      </p>
+
+      {/*
+        Netlify's build-time form parser scans the static HTML for a form
+        with data-netlify, not the interactive wizard above (which submits
+        via fetch, one field at a time, never as a real <form> POST). This
+        mirrors every field name so Netlify registers them correctly.
+      */}
+      <form
+        name="mentorship-application"
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+        hidden
+      >
+        <input type="hidden" name="form-name" value="mentorship-application" />
+        <input name="bot-field" />
+        <input name="fullName" />
+        <input name="email" />
+        <input name="phone" />
+        <input name="country" />
+        <input name="experience" />
+        <input name="readyToInvest" />
+      </form>
+    </section>
+  );
+}

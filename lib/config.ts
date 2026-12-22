@@ -31,6 +31,13 @@ export const links = {
   joinFree: "https://t.me/+GPH7fhGgc1VlNDQ0",
   dailyResults: "https://t.me/precisionhqresults",
   mentorshipApplication: "/apply",
+  /**
+   * Archie's Google Calendar "Appointment schedule" booking link, shown as
+   * the final step of the mentorship application once someone says they're
+   * ready. Leave empty until that link exists — the booking step falls
+   * back to a Telegram message instead of embedding a blank iframe.
+   */
+  mentorshipBookingUrl: "",
   indicatorCheckout: "https://buy.stripe.com/aFa28k3EJg74dnj2632cg3o",
   instagram: "https://instagram.com/precisionhq_",
   tiktok: "https://tiktok.com/@precisionhq_",
