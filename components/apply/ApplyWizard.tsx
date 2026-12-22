@@ -65,7 +65,7 @@ const QUESTIONS: Question[] = [
 
 type Stage = "question" | "book" | "done";
 
-export function ApplyWizard() {
+export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [stage, setStage] = useState<Stage>("question");
@@ -154,7 +154,7 @@ export function ApplyWizard() {
 
   if (stage === "book") {
     return (
-      <section id="apply-form" className="section-y container-px">
+      <section id="apply-form" className={embedded ? "mt-8" : "section-y container-px"}>
         <div className="mx-auto max-w-xl text-center">
           <Reveal>
             <Eyebrow>Last Step</Eyebrow>
@@ -217,7 +217,7 @@ export function ApplyWizard() {
 
   if (stage === "done") {
     return (
-      <section id="apply-form" className="section-y container-px">
+      <section id="apply-form" className={embedded ? "mt-8" : "section-y container-px"}>
         <Reveal className="mx-auto max-w-xl rounded-lg border border-gold-dim/40 bg-gold/5 p-10 text-center">
           <h3 className="text-h3 text-gold">Application Received</h3>
           <p className="mt-3 font-body text-sm text-ink-muted">
@@ -236,22 +236,27 @@ export function ApplyWizard() {
   }
 
   return (
-    <section id="apply-form" className="section-y container-px">
-      <div className="mx-auto max-w-xl text-center">
-        <Reveal>
-          <Eyebrow>Ready To Get Started?</Eyebrow>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <h2 className="mt-4 text-h2 text-ink">Apply For Mentorship</h2>
-        </Reveal>
-        <Reveal delay={0.14}>
-          <p className="mt-3 font-body text-sm text-ink-muted">
-            Seven quick questions. I read every application myself.
-          </p>
-        </Reveal>
-      </div>
+    <section id="apply-form" className={embedded ? "mt-8" : "section-y container-px"}>
+      {!embedded && (
+        <div className="mx-auto max-w-xl text-center">
+          <Reveal>
+            <Eyebrow>Ready To Get Started?</Eyebrow>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <h2 className="mt-4 text-h2 text-ink">Apply For Mentorship</h2>
+          </Reveal>
+          <Reveal delay={0.14}>
+            <p className="mt-3 font-body text-sm text-ink-muted">
+              Seven quick questions. I read every application myself.
+            </p>
+          </Reveal>
+        </div>
+      )}
 
-      <Reveal delay={0.2} className="mx-auto mt-10 max-w-xl">
+      <Reveal
+        delay={0.2}
+        className={`mx-auto max-w-xl ${embedded ? "" : "mt-10"}`}
+      >
         <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
           <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wide text-ink-faint">
             <span>

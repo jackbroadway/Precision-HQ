@@ -1,4 +1,4 @@
-import { Button } from "../ui/Button";
+import { ApplyWizard } from "./ApplyWizard";
 import { Eyebrow } from "../ui/Eyebrow";
 import { Reveal } from "../ui/Reveal";
 
@@ -23,12 +23,9 @@ export function ApplyHero() {
             execute it without second guessing yourself.
           </p>
         </Reveal>
-        <Reveal delay={0.24} className="mt-8">
-          <Button href="#apply-form" variant="primary">
-            Apply Now
-          </Button>
-        </Reveal>
       </div>
+
+      <ApplyWizard embedded />
     </section>
   );
 }

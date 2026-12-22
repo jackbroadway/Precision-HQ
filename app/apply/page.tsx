@@ -6,7 +6,6 @@ import { MentorshipOverview } from "@/components/apply/MentorshipOverview";
 import { CoveragePillars } from "@/components/apply/CoveragePillars";
 import { ProcessSteps } from "@/components/apply/ProcessSteps";
 import { ProofLink } from "@/components/apply/ProofLink";
-import { ApplyWizard } from "@/components/apply/ApplyWizard";
 
 export const metadata = {
   title: "1:1 Mentorship — Precision HQ",
@@ -25,7 +24,6 @@ export default function ApplyPage() {
         <CoveragePillars />
         <ProcessSteps />
         <ProofLink />
-        <ApplyWizard />
       </main>
       <Footer />
     </>
