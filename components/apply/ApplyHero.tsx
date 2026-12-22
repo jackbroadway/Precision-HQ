@@ -11,9 +11,9 @@ export function ApplyHero() {
         </Reveal>
         <Reveal delay={0.08}>
           <h1 className="mt-4 text-h1 text-ink">
-            Trade With
-            <br />
-            <span className="text-gold">Clarity &amp; Confidence</span>
+            How Everyday Traders Are Finally Trading Gold{" "}
+            <span className="text-gold">With A Plan</span> Instead Of
+            Guessing Every Entry
           </h1>
         </Reveal>
         <Reveal delay={0.16}>
