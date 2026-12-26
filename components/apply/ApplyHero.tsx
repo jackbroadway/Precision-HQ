@@ -28,6 +28,12 @@ export function ApplyHero() {
             Trusted By 200+ Active Traders
           </span>
         </Reveal>
+        <Reveal delay={0.26}>
+          <p className="mt-8 font-heading text-base text-ink sm:text-lg">
+            Answer these questions below so we can understand your
+            situation 👇
+          </p>
+        </Reveal>
       </div>
 
       <ApplyWizard embedded />
