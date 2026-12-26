@@ -191,6 +191,34 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
     );
   }
 
+  // Netlify's build-time form parser scans the static HTML for a form with
+  // data-netlify, not the interactive wizard (which submits via fetch, one
+  // field at a time, never as a real <form> POST). This mirrors every field
+  // name so Netlify registers them correctly. It has to render unconditionally
+  // on every stage, including the very first one — the static export
+  // prerenders this component in its initial state ("gate"), so if this only
+  // lived inside a later stage's markup, the static HTML would never include
+  // it and Netlify would stop recognizing the form entirely.
+  const hiddenDetectionForm = (
+    <form
+      name="mentorship-application"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="hidden" name="form-name" value="mentorship-application" />
+      <input name="bot-field" />
+      <input name="strugglesConsistency" />
+      <input name="blocker" />
+      <input name="fullName" />
+      <input name="email" />
+      <input name="phone" />
+      <input name="country" />
+      <input name="experience" />
+      <input name="readyToInvest" />
+    </form>
+  );
+
   if (stage === "gate") {
     return (
       <section id="apply-form" className={wrapperClass}>
@@ -211,6 +239,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
             ))}
           </div>
         </Card>
+        {hiddenDetectionForm}
       </section>
     );
   }
@@ -235,6 +264,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
             ))}
           </div>
         </Card>
+        {hiddenDetectionForm}
       </section>
     );
   }
@@ -259,6 +289,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
             Continue →
           </button>
         </Card>
+        {hiddenDetectionForm}
       </section>
     );
   }
@@ -322,6 +353,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
             @broadfxsupport directly instead.
           </p>
         )}
+        {hiddenDetectionForm}
       </section>
     );
   }
@@ -342,6 +374,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
             @broadfxsupport directly instead.
           </p>
         )}
+        {hiddenDetectionForm}
       </section>
     );
   }
@@ -442,29 +475,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
         days.
       </p>
 
-      {/*
-        Netlify's build-time form parser scans the static HTML for a form
-        with data-netlify, not the interactive wizard above (which submits
-        via fetch, one field at a time, never as a real <form> POST). This
-        mirrors every field name so Netlify registers them correctly.
-      */}
-      <form
-        name="mentorship-application"
-        data-netlify="true"
-        netlify-honeypot="bot-field"
-        hidden
-      >
-        <input type="hidden" name="form-name" value="mentorship-application" />
-        <input name="bot-field" />
-        <input name="strugglesConsistency" />
-        <input name="blocker" />
-        <input name="fullName" />
-        <input name="email" />
-        <input name="phone" />
-        <input name="country" />
-        <input name="experience" />
-        <input name="readyToInvest" />
-      </form>
+      {hiddenDetectionForm}
     </section>
   );
 }
