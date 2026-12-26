@@ -1,5 +1,6 @@
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { UrgencyBanner } from "@/components/apply/UrgencyBanner";
 import { ApplyHero } from "@/components/apply/ApplyHero";
 import { MentorBio } from "@/components/apply/MentorBio";
 import { MentorshipOverview } from "@/components/apply/MentorshipOverview";
@@ -16,7 +17,8 @@ export const metadata = {
 export default function ApplyPage() {
   return (
     <>
-      <Nav />
+      <UrgencyBanner />
+      <Nav withBanner />
       <main>
         <ApplyHero />
         <MentorBio />

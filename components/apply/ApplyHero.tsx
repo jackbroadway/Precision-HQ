@@ -4,7 +4,7 @@ import { Reveal } from "../ui/Reveal";
 
 export function ApplyHero() {
   return (
-    <section className="section-y container-px pt-32 sm:pt-40">
+    <section className="container-px pb-12 pt-40 sm:pb-16 sm:pt-48 lg:pb-20">
       <div className="mx-auto max-w-2xl text-center">
         <Reveal>
           <Eyebrow>1:1 Mentorship — Precision HQ</Eyebrow>
@@ -22,6 +22,11 @@ export function ApplyHero() {
             clear, repeatable approach to trading and the discipline to
             execute it without second guessing yourself.
           </p>
+        </Reveal>
+        <Reveal delay={0.2} className="mt-5 flex justify-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-gold-dim/40 bg-gold/5 px-4 py-1.5 font-mono text-xs uppercase tracking-wide text-gold">
+            Trusted By 200+ Active Traders
+          </span>
         </Reveal>
       </div>
 

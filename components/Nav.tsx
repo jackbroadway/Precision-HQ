@@ -16,7 +16,7 @@ const NAV_LINKS = [
   { label: "FAQ", href: "/#faq" },
 ];
 
-export function Nav() {
+export function Nav({ withBanner = false }: { withBanner?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -48,11 +48,9 @@ export function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled
-          ? "bg-background/90 backdrop-blur-md"
-          : "bg-transparent"
-      }`}
+      className={`fixed inset-x-0 z-50 transition-colors duration-300 ${
+        withBanner ? "top-9" : "top-0"
+      } ${scrolled ? "bg-background/90 backdrop-blur-md" : "bg-transparent"}`}
     >
       <nav className="container-px flex h-16 items-center justify-between sm:h-20">
         <Link href="/#top" className="shrink-0">
