@@ -19,6 +19,8 @@ const indicatorAccessPrefilledMessage =
   "Hey, I've just purchased the Sniper indicator. Here's my TradingView username in case it's needed again:";
 const vipEliteInterestMessage =
   "Hi 👋\n\nI've been in the free channel and I'm interested in VIP/Elite access. Can you talk me through what's included?";
+const mentorshipEnquiryMessage =
+  "Hey I have just enquired about the mentorship, please can you review this for me?";
 
 export const links = {
   telegramCommunity: `https://t.me/${telegramUsername}?text=${encodeURIComponent(telegramPrefilledMessage)}`,
@@ -28,6 +30,7 @@ export const links = {
   needAccountCreation: `https://t.me/${telegramUsername}?text=${encodeURIComponent(needAccountCreationPrefilledMessage)}`,
   indicatorAccessHelp: `https://t.me/${telegramUsername}?text=${encodeURIComponent(indicatorAccessPrefilledMessage)}`,
   vipEliteInterest: `https://t.me/${telegramUsername}?text=${encodeURIComponent(vipEliteInterestMessage)}`,
+  mentorshipEnquiry: `https://t.me/${telegramUsername}?text=${encodeURIComponent(mentorshipEnquiryMessage)}`,
   joinFree: "https://t.me/+GPH7fhGgc1VlNDQ0",
   dailyResults: "https://t.me/precisionhqresults",
   mentorshipApplication: "/apply",

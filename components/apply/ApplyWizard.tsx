@@ -299,13 +299,13 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
                 directly to find a time for your call.
               </p>
               <a
-                href={links.telegramCommunity}
+                href={links.mentorshipEnquiry}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() =>
                   trackEvent("Button Click", {
                     label: "Message Me On Telegram",
-                    href: links.telegramCommunity,
+                    href: links.mentorshipEnquiry,
                   })
                 }
                 className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-gold px-7 py-3.5 font-heading text-base uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
