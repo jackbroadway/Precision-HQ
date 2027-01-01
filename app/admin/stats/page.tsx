@@ -10,14 +10,22 @@ type Stats = {
   uniqueSessions: number;
 };
 
-export default function AdminStatsPage() {
-  const { session, loading } = useSession();
-  const [stats, setStats] = useState<Stats | null>(null);
+type AdminUser = {
+  id: string;
+  email: string;
+  createdAt: string;
+  lastSignInAt: string | null;
+  entitlements: string[];
+  tradeCount: number;
+};
+
+function useAdminFetch<T>(session: ReturnType<typeof useSession>["session"], fn: string) {
+  const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!session) return;
-    fetch("/.netlify/functions/admin-stats", {
+    fetch(`/.netlify/functions/${fn}`, {
       headers: { Authorization: `Bearer ${session.access_token}` },
     })
       .then(async (res) => {
@@ -27,9 +35,20 @@ export default function AdminStatsPage() {
         }
         return res.json();
       })
-      .then(setStats)
+      .then(setData)
       .catch((err) => setError(err instanceof Error ? err.message : "Something went wrong."));
-  }, [session]);
+  }, [session, fn]);
+
+  return { data, error };
+}
+
+export default function AdminStatsPage() {
+  const { session, loading } = useSession();
+  const { data: stats, error: statsError } = useAdminFetch<Stats>(session, "admin-stats");
+  const { data: usersData, error: usersError } = useAdminFetch<{ users: AdminUser[] }>(
+    session,
+    "admin-users"
+  );
 
   if (loading) {
     return (
@@ -45,39 +64,106 @@ export default function AdminStatsPage() {
 
   return (
     <div className="min-h-screen bg-background px-5 pb-16 pt-10">
-      <div className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-2xl">
         <p className="font-mono text-xs uppercase tracking-wide text-gold">
           Precision HQ
         </p>
         <h1 className="mt-2 font-heading text-2xl uppercase tracking-wide text-ink">
-          Analytics Dashboard
+          Admin Dashboard
         </h1>
-        <p className="mt-1 font-body text-sm text-ink-muted">
-          Last 7 days.
-        </p>
 
-        {error && (
-          <p className="mt-6 rounded-sm border border-danger/40 bg-danger/5 px-4 py-3 font-body text-sm text-danger">
-            {error}
-          </p>
-        )}
+        <section className="mt-8">
+          <h2 className="font-heading text-sm normal-case tracking-normal text-ink-muted">
+            Traffic — Last 7 Days
+          </h2>
 
-        {!error && !stats && (
-          <p className="mt-6 font-mono text-xs uppercase tracking-wide text-ink-faint">
-            Loading stats...
-          </p>
-        )}
+          {statsError && (
+            <p className="mt-3 rounded-lg border border-danger/40 bg-danger/5 px-4 py-3 font-body text-sm text-danger">
+              {statsError}
+            </p>
+          )}
 
-        {stats && (
-          <div className="mt-6 space-y-4">
-            <StatRow label="Page Views" value={stats.pageViews} icon="eye" />
-            <StatRow label="Total Clicks" value={stats.totalClicks} icon="click" />
-            <StatRow
-              label="Unique Sessions"
-              value={stats.uniqueSessions}
-              icon="people"
-            />
-          </div>
+          {!statsError && !stats && (
+            <p className="mt-3 font-mono text-xs uppercase tracking-wide text-ink-faint">
+              Loading stats...
+            </p>
+          )}
+
+          {stats && (
+            <div className="mt-3 space-y-3">
+              <StatRow label="Page Views" value={stats.pageViews} icon="eye" />
+              <StatRow label="Total Clicks" value={stats.totalClicks} icon="click" />
+              <StatRow
+                label="Unique Sessions"
+                value={stats.uniqueSessions}
+                icon="people"
+              />
+            </div>
+          )}
+        </section>
+
+        <section className="mt-10">
+          <h2 className="font-heading text-sm normal-case tracking-normal text-ink-muted">
+            Signed-Up Users{usersData ? ` (${usersData.users.length})` : ""}
+          </h2>
+
+          {usersError && (
+            <p className="mt-3 rounded-lg border border-danger/40 bg-danger/5 px-4 py-3 font-body text-sm text-danger">
+              {usersError}
+            </p>
+          )}
+
+          {!usersError && !usersData && (
+            <p className="mt-3 font-mono text-xs uppercase tracking-wide text-ink-faint">
+              Loading users...
+            </p>
+          )}
+
+          {usersData && (
+            <div className="mt-3 space-y-3">
+              {usersData.users.map((u) => (
+                <UserRow key={u.id} user={u} />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function UserRow({ user }: { user: AdminUser }) {
+  return (
+    <div className="rounded-lg border border-border bg-surface p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-body text-sm text-ink">{user.email}</span>
+        <span className="font-mono text-[10px] uppercase tracking-wide text-ink-faint">
+          Joined {new Date(user.createdAt).toLocaleDateString()}
+        </span>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-body text-xs text-ink-muted">
+        <span>
+          Last sign-in{" "}
+          {user.lastSignInAt
+            ? new Date(user.lastSignInAt).toLocaleString()
+            : "never"}
+        </span>
+        <span>{user.tradeCount} trade{user.tradeCount === 1 ? "" : "s"} logged</span>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {user.entitlements.length === 0 ? (
+          <span className="rounded-full bg-ink-faint/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-ink-faint">
+            No products
+          </span>
+        ) : (
+          user.entitlements.map((e) => (
+            <span
+              key={e}
+              className="rounded-full bg-gold/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-gold"
+            >
+              {e}
+            </span>
+          ))
         )}
       </div>
     </div>
