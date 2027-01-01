@@ -109,8 +109,8 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
               <EmailCapture />
             </div>
 
-            <div className="mt-4 inline-flex items-center gap-2.5 rounded-full bg-ink px-3 py-2 shadow-lg">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold">
+            <div className="mt-4 inline-flex items-center gap-3 rounded-full bg-ink px-3 py-2 shadow-lg">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full btn-gold-glow">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-4 w-4 text-background"
@@ -122,7 +122,18 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
               </span>
               <span className="text-left font-body text-xs leading-tight text-background">
                 <span className="block font-semibold">Trusted By</span>
-                <span className="block text-ink-faint">200+ Active Traders</span>
+                <span className="mt-0.5 flex gap-0.5" aria-hidden="true">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <svg key={i} viewBox="0 0 24 24" className="h-3 w-3 text-gold" fill="currentColor">
+                      <path d="M12 2 14.9 8.6 22 9.3 16.7 14 18.2 21 12 17.4 5.8 21 7.3 14 2 9.3 9.1 8.6Z" />
+                    </svg>
+                  ))}
+                </span>
+              </span>
+              <span className="h-8 w-px shrink-0 bg-background/15" aria-hidden="true" />
+              <span className="text-left leading-tight text-background">
+                <span className="block font-heading text-lg">700+</span>
+                <span className="block font-body text-[11px] text-ink-faint">Active Traders</span>
               </span>
             </div>
 

@@ -176,3 +176,35 @@ create policy "Members can view their own entitlements" on public.entitlements
   for select using (lower(email) = lower(auth.jwt() ->> 'email'));
 -- No insert/update/delete policy — only the service role (the Stripe
 -- webhook function, or you via the Table Editor) can write to this table.
+
+-- ---------------------------------------------------------------------
+-- 7. Open signup to everyone (NEW — run just this section).
+--
+-- The login now gates the whole members area (mentorship application,
+-- VIP, indicator, course, journal) via /dashboard, not just the trading
+-- journal — so it needs to let any new visitor create a free account,
+-- not just emails you've pre-approved. This replaces the allowlist
+-- check with a no-op: the "Before User Created" hook in Authentication →
+-- Hooks stays pointed at this same function, so there's no dashboard
+-- step to redo — only what the function does changes.
+--
+-- The Trading Journal specifically stays restricted: it's no longer
+-- gated by who can sign up, but by a 'journal' entitlement, same as
+-- indicator/VIP. Grant it the same way:
+--   insert into public.entitlements (email, product, source)
+--   values ('member@example.com', 'journal', 'manual');
+-- ---------------------------------------------------------------------
+alter table public.entitlements drop constraint if exists entitlements_product_check;
+alter table public.entitlements add constraint entitlements_product_check
+  check (product in ('indicator', 'vip', 'journal'));
+
+create or replace function public.check_allowed_email(event jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  return jsonb_build_object();
+end;
+$$;

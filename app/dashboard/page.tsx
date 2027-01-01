@@ -12,6 +12,7 @@ export default function DashboardPage() {
   const { session, loading } = useSession();
   const [hasIndicator, setHasIndicator] = useState(false);
   const [hasVip, setHasVip] = useState(false);
+  const [hasJournal, setHasJournal] = useState(false);
   const [checkingAccess, setCheckingAccess] = useState(true);
 
   useEffect(() => {
@@ -19,6 +20,7 @@ export default function DashboardPage() {
     getMyEntitlements().then((entitlements) => {
       setHasIndicator(entitlements.some((e) => e.product === "indicator"));
       setHasVip(entitlements.some((e) => e.product === "vip"));
+      setHasJournal(entitlements.some((e) => e.product === "journal"));
       setCheckingAccess(false);
     });
   }, [session]);
@@ -63,6 +65,34 @@ export default function DashboardPage() {
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <Tile
+            title="Free Channel"
+            description="Daily trade ideas and community updates."
+            active
+          >
+            <a
+              href={links.joinFree}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+            >
+              Open Telegram
+            </a>
+          </Tile>
+
+          <Tile
+            title="1:1 Mentorship"
+            description="Apply for the private two month mentorship."
+            active
+          >
+            <a
+              href="/apply"
+              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+            >
+              View &amp; Apply
+            </a>
+          </Tile>
+
+          <Tile
             title="Precision Sniper Indicator"
             description="Invite-only TradingView indicator."
             active={hasIndicator}
@@ -80,7 +110,7 @@ export default function DashboardPage() {
             ) : (
               <a
                 href={links.indicatorCheckout}
-                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full bg-gradient-to-r from-gold to-gold-bright shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
               >
                 Get Access — {indicatorPrice}
               </a>
@@ -97,7 +127,7 @@ export default function DashboardPage() {
               links.vipPrivateChannel ? (
                 <a
                   href={links.vipPrivateChannel}
-                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full bg-gradient-to-r from-gold to-gold-bright shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
                 >
                   Open VIP Channel
                 </a>
@@ -133,14 +163,25 @@ export default function DashboardPage() {
           <Tile
             title="Trading Journal"
             description="Log trades, track stats, review your week."
-            active
+            active={hasJournal}
+            loading={checkingAccess}
           >
-            <a
-              href="/journal"
-              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full bg-gradient-to-r from-gold to-gold-bright shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
-            >
-              Open Journal
-            </a>
+            {hasJournal ? (
+              <a
+                href="/journal"
+                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+              >
+                Open Journal
+              </a>
+            ) : (
+              <p className="font-body text-sm text-ink-muted">
+                Not unlocked yet —{" "}
+                <a href={links.needHelpSetup} className="text-gold underline">
+                  message us
+                </a>{" "}
+                if you think you should have access.
+              </p>
+            )}
           </Tile>
         </div>
       </div>

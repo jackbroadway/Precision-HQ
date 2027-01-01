@@ -16,7 +16,7 @@ const base =
 
 const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
-    "bg-gradient-to-r from-gold to-gold-bright text-background shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]",
+    "btn-gold-glow text-background shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]",
   secondary:
     "border border-border-strong text-ink hover:border-gold hover:text-gold",
 };

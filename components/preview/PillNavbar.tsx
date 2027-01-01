@@ -51,7 +51,7 @@ export function PillNavbar() {
               href={links.telegramCommunity}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-gold to-gold-bright py-1.5 pl-4 pr-1.5 font-mono text-[13px] text-background shadow-[0_0_24px_-8px_rgba(201,160,106,0.65)] transition-shadow hover:shadow-[0_0_32px_-6px_rgba(201,160,106,0.85)]"
+              className="inline-flex items-center gap-2 rounded-full btn-gold-glow py-1.5 pl-4 pr-1.5 font-mono text-[13px] text-background shadow-[0_0_24px_-8px_rgba(201,160,106,0.65)] transition-shadow hover:shadow-[0_0_32px_-6px_rgba(201,160,106,0.85)]"
             >
               <span className="hidden sm:inline">Join Community</span>
               <span className="sm:hidden">Join</span>

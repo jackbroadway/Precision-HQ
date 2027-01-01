@@ -1,7 +1,7 @@
 import { supabase } from "./client";
 
 export type Entitlement = {
-  product: "indicator" | "vip";
+  product: "indicator" | "vip" | "journal";
   granted_at: string;
 };
 

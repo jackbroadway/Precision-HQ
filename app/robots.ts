@@ -7,10 +7,11 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // /journal is a private, login-gated member app; /welcome and
-      // /indicator-access are post-payment "what's next" pages reached only
-      // by direct link, never by search; /preview is an unlinked draft page.
-      disallow: ["/journal", "/admin", "/dashboard", "/welcome", "/indicator-access", "/preview"],
+      // /journal, /dashboard and /apply are private, login-gated member
+      // areas; /welcome and /indicator-access are post-payment "what's
+      // next" pages reached only by direct link, never by search;
+      // /preview is an unlinked draft page.
+      disallow: ["/journal", "/admin", "/dashboard", "/apply", "/welcome", "/indicator-access", "/preview"],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
   };

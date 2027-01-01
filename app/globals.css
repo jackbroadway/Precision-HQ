@@ -100,6 +100,19 @@
     color: transparent;
   }
 
+  /* Glossy button fill, sampled from the reference: a soft highlight
+     above centre fading to a darker edge, not a flat left-to-right
+     gradient. Used on every primary button instead of bg-gold. */
+  .btn-gold-glow {
+    background: radial-gradient(
+      ellipse 140% 160% at 50% 20%,
+      #e8c99a 0%,
+      #dec08a 35%,
+      #c9a06a 70%,
+      #9c7b47 100%
+    );
+  }
+
   .noise-overlay {
     position: absolute;
     inset: 0;
