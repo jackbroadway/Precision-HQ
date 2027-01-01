@@ -9,8 +9,8 @@ const CACHE_TTL_MS = 15 * 60 * 1000;
 // these are the bank holidays worth calling out when there's little/no
 // news, since that's usually why.
 const HOLIDAY_COUNTRIES = [
-  { code: "GB", label: "United Kingdom" },
-  { code: "US", label: "United States" },
+  { code: "GB", label: "UK" },
+  { code: "US", label: "US" },
 ];
 
 function todayInTimeZone(timeZone) {
