@@ -52,8 +52,8 @@ export function Nav({ withBanner = false }: { withBanner?: boolean }) {
         withBanner ? "top-9" : "top-0"
       } ${scrolled ? "bg-background/90 backdrop-blur-md" : "bg-transparent"}`}
     >
-      <nav className="container-px flex h-16 items-center justify-between sm:h-20">
-        <Link href="/#top" className="shrink-0">
+      <nav className="container-px grid h-16 grid-cols-3 items-center sm:h-20 lg:flex lg:justify-between">
+        <Link href="/#top" className="col-start-2 shrink-0 justify-self-center lg:col-auto lg:justify-self-auto">
           <Image
             src="/brand/logo.png"
             alt="Precision HQ"
@@ -85,7 +85,7 @@ export function Nav({ withBanner = false }: { withBanner?: boolean }) {
 
         <button
           type="button"
-          className="flex h-11 w-11 items-center justify-center text-ink lg:hidden"
+          className="col-start-3 flex h-11 w-11 items-center justify-center justify-self-end text-ink lg:hidden"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
