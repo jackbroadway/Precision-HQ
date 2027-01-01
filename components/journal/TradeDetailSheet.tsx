@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { TradeForm } from "./TradeForm";
 import { TradeThumbnail } from "./TradeThumbnail";
+import { ShareTradeCard } from "./ShareTradeCard";
 import { formatRisk, formatResult } from "@/lib/supabase/format";
+import { captureAndShare } from "@/lib/shareTradeImage";
 import type { Trade } from "@/lib/supabase/types";
 
 type Props = {
@@ -18,6 +20,34 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [sharing, setSharing] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  async function handleShare() {
+    if (!cardRef.current) return;
+    setSharing(true);
+    setShareMessage("");
+    try {
+      const result = await captureAndShare(
+        cardRef.current,
+        `precision-hq-${trade.pair.replace(/\//g, "")}-${trade.id.slice(0, 8)}.png`,
+      );
+      if (result === "downloaded") {
+        setShareMessage(
+          "Image saved to your downloads — attach it in Telegram or wherever you'd like.",
+        );
+      }
+    } catch (err) {
+      if (!(err instanceof Error) || err.name !== "AbortError") {
+        setShareMessage(
+          err instanceof Error ? err.message : "Couldn't create the image.",
+        );
+      }
+    } finally {
+      setSharing(false);
+    }
+  }
 
   async function handleDelete() {
     setBusy(true);
@@ -112,6 +142,31 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
             {error && (
               <p className="font-body text-sm text-danger">{error}</p>
             )}
+
+            <button
+              type="button"
+              disabled={sharing}
+              onClick={handleShare}
+              className="min-h-[44px] w-full rounded-full btn-gold-glow font-heading text-xs uppercase tracking-wide text-background transition-shadow disabled:opacity-60"
+            >
+              {sharing ? "Preparing Image..." : "Share Trade"}
+            </button>
+            {shareMessage && (
+              <p className="font-body text-sm text-ink-muted">{shareMessage}</p>
+            )}
+
+            {/* Rendered off-screen so html-to-image can capture it. */}
+            <div
+              style={{
+                position: "fixed",
+                top: 0,
+                left: -99999,
+                pointerEvents: "none",
+              }}
+              aria-hidden="true"
+            >
+              <ShareTradeCard trade={trade} ref={cardRef} />
+            </div>
 
             <div className="flex gap-3 pt-2">
               <button

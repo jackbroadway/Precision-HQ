@@ -28,4 +28,5 @@ export async function verifyLoginCode(email: string, token: string) {
 
 export async function signOut() {
   await supabase.auth.signOut();
+  window.location.href = "/";
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import { sendLoginCode, verifyLoginCode } from "@/lib/supabase/auth";
 
 export function LoginScreen() {
@@ -42,10 +43,14 @@ export function LoginScreen() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-5">
       <div className="w-full max-w-sm">
-        <p className="text-center font-mono text-xs uppercase tracking-wide text-gold">
-          Precision HQ Members
-        </p>
-        <h1 className="mt-3 text-center font-heading text-2xl uppercase tracking-wide text-ink">
+        <Image
+          src="/brand/logo.png"
+          alt="Precision HQ"
+          width={1013}
+          height={251}
+          className="mx-auto h-10 w-auto"
+        />
+        <h1 className="mt-5 text-center font-heading text-2xl uppercase tracking-wide text-ink">
           {stage === "email" ? "Member Sign In" : "Enter Your Code"}
         </h1>
 
