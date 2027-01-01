@@ -11,6 +11,19 @@ const SYMBOLS = [
   { symbol: "GBP/USD", label: "GBP/USD" },
 ];
 
+async function fetchSeries(symbol, apiKey) {
+  // Last ~8 hours of hourly closes for the sparkline — real history, not a
+  // fabricated shape, so it's fine to show even while labelled "Live".
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=1h&outputsize=8&apikey=${apiKey}`;
+  const res = await fetch(url);
+  if (!res.ok) return [];
+  const data = await res.json();
+  if (!Array.isArray(data.values)) return [];
+  return data.values
+    .map((v) => Number(v.close))
+    .reverse();
+}
+
 async function fetchFromTwelveData(apiKey) {
   const symbolParam = SYMBOLS.map((s) => s.symbol).join(",");
   const url = `https://api.twelvedata.com/quote?symbol=${encodeURIComponent(symbolParam)}&apikey=${apiKey}`;
@@ -18,19 +31,23 @@ async function fetchFromTwelveData(apiKey) {
   if (!res.ok) throw new Error(`Twelve Data responded ${res.status}`);
   const data = await res.json();
 
-  return SYMBOLS.map(({ symbol, label }) => {
-    const quote = SYMBOLS.length === 1 ? data : data[symbol];
-    if (!quote || quote.code) return null;
-    return {
-      symbol,
-      label,
-      price: Number(quote.close),
-      change: Number(quote.change),
-      changePercent: Number(quote.percent_change),
-      dayHigh: Number(quote.high),
-      dayLow: Number(quote.low),
-    };
-  }).filter(Boolean);
+  return Promise.all(
+    SYMBOLS.map(async ({ symbol, label }) => {
+      const quote = SYMBOLS.length === 1 ? data : data[symbol];
+      if (!quote || quote.code) return null;
+      const series = await fetchSeries(symbol, apiKey);
+      return {
+        symbol,
+        label,
+        price: Number(quote.close),
+        change: Number(quote.change),
+        changePercent: Number(quote.percent_change),
+        dayHigh: Number(quote.high),
+        dayLow: Number(quote.low),
+        series: series.length >= 2 ? series : [Number(quote.close)],
+      };
+    })
+  ).then((results) => results.filter(Boolean));
 }
 
 exports.handler = async () => {

@@ -53,7 +53,7 @@ export function EmailCapture() {
     <>
       <form
         onSubmit={handleSubmit}
-        className="mx-auto flex w-full max-w-md flex-col gap-2.5 sm:flex-row"
+        className="mx-auto flex w-full max-w-md items-center rounded-full border border-border-strong bg-transparent p-1.5 pl-5"
       >
         <input
           type="email"
@@ -62,14 +62,28 @@ export function EmailCapture() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email here"
-          className="min-h-[48px] w-full flex-1 rounded-full border border-border-strong bg-transparent px-5 font-body text-sm text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+          className="min-h-[40px] w-full min-w-0 flex-1 bg-transparent font-body text-sm text-ink placeholder:text-ink-faint focus:outline-none"
         />
         <button
           type="submit"
           disabled={status === "sending"}
-          className="min-h-[48px] shrink-0 rounded-full bg-gold px-6 font-heading text-sm uppercase tracking-wide text-background transition-colors hover:bg-gold-bright disabled:opacity-60"
+          className="flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-gold to-gold-bright px-5 font-heading text-sm normal-case tracking-normal text-background transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {status === "sending" ? "Sending..." : "Get Started"}
+          {status !== "sending" && (
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          )}
         </button>
       </form>
 

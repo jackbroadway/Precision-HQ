@@ -78,8 +78,20 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
               priority
             />
 
-            <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-dim/40 bg-gold/5 px-4 py-1.5 font-mono text-xs uppercase tracking-wide text-gold">
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-dim/40 bg-gold/5 px-4 py-1.5 font-body text-sm normal-case tracking-normal text-gold">
               Start Your Journey With Precision HQ
+              <svg
+                viewBox="0 0 24 24"
+                className="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </span>
 
             <h1 className="mt-4 max-w-2xl text-h1 font-semibold normal-case tracking-normal text-ink">
@@ -94,9 +106,22 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
               <EmailCapture />
             </div>
 
-            <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-gold-dim/40 bg-gold/5 px-4 py-1.5 font-mono text-xs uppercase tracking-wide text-gold">
-              Trusted By 200+ Active Traders
-            </span>
+            <div className="mt-4 inline-flex items-center gap-2.5 rounded-full bg-ink px-3 py-2 shadow-lg">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4 text-background"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2 14.9 8.6 22 9.3 16.7 14 18.2 21 12 17.4 5.8 21 7.3 14 2 9.3 9.1 8.6Z" />
+                </svg>
+              </span>
+              <span className="text-left font-body text-xs leading-tight text-background">
+                <span className="block font-semibold">Trusted By</span>
+                <span className="block text-ink-faint">200+ Active Traders</span>
+              </span>
+            </div>
 
             <div className="mt-4 flex flex-col items-center gap-2 sm:mt-8">
               <span className="font-mono text-xs text-ink-faint">Want more?</span>
