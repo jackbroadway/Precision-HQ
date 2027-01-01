@@ -335,3 +335,22 @@ create policy "Members can delete their own screenshots" on storage.objects
       where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
     )
   );
+
+-- ---------------------------------------------------------------------
+-- 9. Grant base table privileges (NEW — run just this section).
+--
+-- RLS policies only restrict *which rows* a role can see once it's
+-- already allowed to touch the table at all — they don't substitute for
+-- the underlying grant. These tables never got the standard Supabase
+-- default privileges, so every request came back 403 regardless of the
+-- policies above being correct. Each grant below matches exactly what
+-- that table's policies actually allow, nothing broader.
+-- ---------------------------------------------------------------------
+grant select on public.entitlements to authenticated;
+grant select, insert, update, delete on public.entitlements to service_role;
+
+grant select, insert, update, delete on public.trades to authenticated;
+grant select, insert, update, delete on public.trades to service_role;
+
+grant select, insert, update on public.weekly_reviews to authenticated;
+grant select, insert, update, delete on public.weekly_reviews to service_role;
