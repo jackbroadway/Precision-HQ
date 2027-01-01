@@ -1,0 +1,87 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type CalendarEvent = {
+  time: string;
+  country: string;
+  event: string;
+  impact: "low" | "medium" | "high" | string;
+  actual: number | string | null;
+  estimate: number | string | null;
+  previous: number | string | null;
+  unit: string;
+};
+
+const IMPACT_STYLES: Record<string, string> = {
+  high: "border-danger/40 bg-danger/10 text-danger",
+  medium: "border-gold/40 bg-gold/10 text-gold",
+  low: "border-border-strong bg-surface-raised text-ink-faint",
+};
+
+function formatTime(time: string) {
+  const d = new Date(time.replace(" ", "T") + "Z");
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function EconomicCalendar() {
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/.netlify/functions/economic-calendar")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data)) setEvents(data);
+      })
+      .catch(() => {
+        // Just show nothing rather than a broken section.
+      })
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!loaded || events.length === 0) return null;
+
+  return (
+    <div className="mt-6 rounded-lg border border-border bg-surface p-4">
+      <p className="font-mono text-xs uppercase tracking-wide text-ink-faint">
+        Today&rsquo;s Economic Events
+      </p>
+      <div className="mt-3 space-y-2">
+        {events.map((e, i) => (
+          <div
+            key={`${e.time}-${i}`}
+            className="flex items-center gap-3 font-body text-sm"
+          >
+            <span className="w-16 shrink-0 whitespace-nowrap font-mono text-xs text-ink-faint">
+              {formatTime(e.time)}
+            </span>
+            <span
+              className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide ${
+                IMPACT_STYLES[e.impact] || IMPACT_STYLES.low
+              }`}
+            >
+              {e.impact}
+            </span>
+            <span className="shrink-0 font-mono text-xs text-ink-faint">
+              {e.country}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-ink">
+              {e.event}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -6,6 +6,7 @@ import { LoginScreen } from "@/components/journal/LoginScreen";
 import { Sidebar, type TopicKey } from "@/components/dashboard/Sidebar";
 import { TopicCard } from "@/components/dashboard/TopicCard";
 import { NamePrompt } from "@/components/dashboard/NamePrompt";
+import { EconomicCalendar } from "@/components/dashboard/EconomicCalendar";
 import { getMyEntitlements } from "@/lib/supabase/entitlements";
 import { getMyName } from "@/lib/supabase/profile";
 import { links, indicatorPrice } from "@/lib/config";
@@ -90,6 +91,7 @@ export default function DashboardPage() {
                 and what to do next, or head straight to your journal to log
                 today&rsquo;s trades.
               </p>
+              <EconomicCalendar />
             </div>
           )}
 
