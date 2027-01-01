@@ -1,4 +1,10 @@
-import type { GroupStats } from "@/lib/supabase/stats";
+import { Fragment } from "react";
+import type { GroupStats, UnitStats } from "@/lib/supabase/stats";
+
+function formatAmount(value: number, unit: UnitStats["unit"], showPlus = false) {
+  const sign = value < 0 ? "-" : showPlus && value > 0 ? "+" : "";
+  return `${sign}${unit === "currency" ? "$" : ""}${Math.abs(value).toFixed(2)}`;
+}
 
 export function StatCard({
   title,
@@ -9,12 +15,10 @@ export function StatCard({
   stats: GroupStats;
   accent?: boolean;
 }) {
-  const resultLabel =
-    stats.unit === "currency"
-      ? "Profit"
-      : stats.unit === "mixed"
-        ? "Result"
-        : "R";
+  const mixed = stats.results.length > 1;
+  const rows: (UnitStats | null)[] = stats.results.length
+    ? stats.results
+    : [null];
 
   return (
     <div
@@ -40,30 +44,39 @@ export function StatCard({
             {stats.count ? `${stats.winRate.toFixed(0)}%` : "—"}
           </p>
         </div>
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-wide text-ink-faint">
-            Avg {resultLabel}
-          </p>
-          <p className="mt-1 font-heading text-xl text-ink sm:text-2xl">
-            {stats.count
-              ? `${stats.unit === "currency" ? "$" : ""}${stats.avgResult.toFixed(2)}`
-              : "—"}
-          </p>
-        </div>
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-wide text-ink-faint">
-            Total {resultLabel}
-          </p>
-          <p
-            className={`mt-1 font-heading text-xl sm:text-2xl ${
-              stats.totalResult >= 0 ? "text-gold" : "text-danger"
-            }`}
-          >
-            {stats.count
-              ? `${stats.totalResult > 0 ? "+" : ""}${stats.unit === "currency" ? "$" : ""}${stats.totalResult.toFixed(2)}`
-              : "—"}
-          </p>
-        </div>
+        {rows.map((row, i) => {
+          const label = row?.unit === "currency" ? "Profit" : "R";
+          return (
+            <Fragment key={row?.unit ?? "empty"}>
+              {i > 0 && <div aria-hidden="true" />}
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wide text-ink-faint">
+                  Avg {label}
+                </p>
+                <p className="mt-1 font-heading text-xl text-ink sm:text-2xl">
+                  {row ? formatAmount(row.avgResult, row.unit) : "—"}
+                </p>
+                {mixed && row && (
+                  <p className="mt-0.5 font-mono text-[10px] text-ink-faint">
+                    {row.count} trade{row.count === 1 ? "" : "s"}
+                  </p>
+                )}
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wide text-ink-faint">
+                  Total {label}
+                </p>
+                <p
+                  className={`mt-1 font-heading text-xl sm:text-2xl ${
+                    !row || row.totalResult >= 0 ? "text-gold" : "text-danger"
+                  }`}
+                >
+                  {row ? formatAmount(row.totalResult, row.unit, true) : "—"}
+                </p>
+              </div>
+            </Fragment>
+          );
+        })}
       </div>
     </div>
   );
