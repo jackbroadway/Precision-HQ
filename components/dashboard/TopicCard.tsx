@@ -152,7 +152,9 @@ export function TopicCard({
       <div className="mt-6 flex justify-center">{cta}</div>
 
       <p className="mx-auto mt-5 max-w-sm text-center font-mono text-[10px] uppercase tracking-wide text-ink-faint/70">
-        Educational only, not financial advice. Trading involves risk.
+        Educational only, not financial advice.
+        <br />
+        Trading involves risk.
       </p>
     </div>
   );
