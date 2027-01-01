@@ -3,7 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { useSession } from "@/lib/supabase/useSession";
-import { SESSIONS, EMOTIONS, type Trade } from "@/lib/supabase/types";
+import {
+  SESSIONS,
+  EMOTIONS,
+  type Trade,
+  type RiskUnit,
+  type ResultUnit,
+} from "@/lib/supabase/types";
 
 type Props = {
   trade?: Trade;
@@ -20,10 +26,18 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
   const [tradeSession, setTradeSession] = useState<string>(
     trade?.session ?? SESSIONS[0]
   );
-  const [riskPercent, setRiskPercent] = useState(
-    trade?.risk_percent?.toString() ?? ""
+  const [riskUnit, setRiskUnit] = useState<RiskUnit>(
+    trade?.risk_unit ?? "percent"
   );
-  const [resultR, setResultR] = useState(trade?.result_r?.toString() ?? "");
+  const [riskValue, setRiskValue] = useState(
+    trade?.risk_value?.toString() ?? ""
+  );
+  const [resultUnit, setResultUnit] = useState<ResultUnit>(
+    trade?.result_unit ?? "r"
+  );
+  const [resultValue, setResultValue] = useState(
+    trade?.result_value?.toString() ?? ""
+  );
   const [setupTag, setSetupTag] = useState(trade?.setup_tag ?? "");
   const [emotion, setEmotion] = useState(trade?.emotion ?? EMOTIONS[0]);
   const [followedPlan, setFollowedPlan] = useState(
@@ -37,8 +51,8 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!session) return;
-    if (!pair.trim() || !riskPercent || !resultR) {
-      setError("Fill in pair, risk % and result in R to carry on.");
+    if (!pair.trim() || !riskValue || !resultValue) {
+      setError("Fill in pair, risk and result to carry on.");
       return;
     }
 
@@ -60,8 +74,10 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
         pair: pair.trim(),
         direction,
         session: tradeSession,
-        risk_percent: Number(riskPercent),
-        result_r: Number(resultR),
+        risk_value: Number(riskValue),
+        risk_unit: riskUnit,
+        result_value: Number(resultValue),
+        result_unit: resultUnit,
         setup_tag: setupTag.trim() || null,
         emotion: emotion || null,
         followed_plan: followedPlan,
@@ -102,7 +118,7 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
           value={pair}
           onChange={(e) => setPair(e.target.value)}
           placeholder="XAUUSD"
-          className="mt-2 w-full rounded-sm border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+          className="mt-2 w-full rounded-lg border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint transition-colors focus:border-gold focus:outline-none"
         />
       </div>
 
@@ -116,7 +132,7 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
               key={opt}
               type="button"
               onClick={() => setDirection(opt)}
-              className={`min-h-[44px] rounded-sm border px-4 font-body text-sm transition-colors ${
+              className={`min-h-[44px] rounded-lg border px-4 font-body text-sm transition-colors ${
                 direction === opt
                   ? "border-gold bg-gold/10 text-ink"
                   : "border-border-strong text-ink-muted hover:border-gold-dim"
@@ -135,7 +151,7 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
         <select
           value={tradeSession}
           onChange={(e) => setTradeSession(e.target.value)}
-          className="mt-2 w-full rounded-sm border border-border-strong bg-background px-4 py-3 font-body text-ink focus:border-gold focus:outline-none"
+          className="mt-2 w-full rounded-lg border border-border-strong bg-background px-4 py-3 font-body text-ink transition-colors focus:border-gold focus:outline-none"
         >
           {SESSIONS.map((s) => (
             <option key={s} value={s}>
@@ -147,31 +163,51 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block font-mono text-xs uppercase tracking-wide text-ink-faint">
-            Risk %
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="block font-mono text-xs uppercase tracking-wide text-ink-faint">
+              Risk
+            </label>
+            <UnitToggle
+              options={[
+                { value: "percent", label: "%" },
+                { value: "currency", label: "$" },
+              ]}
+              value={riskUnit}
+              onChange={(v) => setRiskUnit(v as RiskUnit)}
+            />
+          </div>
           <input
             type="number"
-            step="0.1"
+            step="0.01"
             required
-            value={riskPercent}
-            onChange={(e) => setRiskPercent(e.target.value)}
-            placeholder="1"
-            className="mt-2 w-full rounded-sm border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+            value={riskValue}
+            onChange={(e) => setRiskValue(e.target.value)}
+            placeholder={riskUnit === "percent" ? "1" : "50"}
+            className="mt-2 w-full rounded-lg border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint transition-colors focus:border-gold focus:outline-none"
           />
         </div>
         <div>
-          <label className="block font-mono text-xs uppercase tracking-wide text-ink-faint">
-            Result (R)
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="block font-mono text-xs uppercase tracking-wide text-ink-faint">
+              Result
+            </label>
+            <UnitToggle
+              options={[
+                { value: "r", label: "R" },
+                { value: "currency", label: "$" },
+              ]}
+              value={resultUnit}
+              onChange={(v) => setResultUnit(v as ResultUnit)}
+            />
+          </div>
           <input
             type="number"
-            step="0.1"
+            step="0.01"
             required
-            value={resultR}
-            onChange={(e) => setResultR(e.target.value)}
-            placeholder="2"
-            className="mt-2 w-full rounded-sm border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+            value={resultValue}
+            onChange={(e) => setResultValue(e.target.value)}
+            placeholder={resultUnit === "r" ? "2" : "100"}
+            className="mt-2 w-full rounded-lg border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint transition-colors focus:border-gold focus:outline-none"
           />
         </div>
       </div>
@@ -186,7 +222,7 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
           value={setupTag}
           onChange={(e) => setSetupTag(e.target.value)}
           placeholder="e.g. Daily FVG retest"
-          className="mt-2 w-full rounded-sm border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+          className="mt-2 w-full rounded-lg border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint transition-colors focus:border-gold focus:outline-none"
         />
         <datalist id="setup-tags">
           <option value="Daily FVG retest" />
@@ -203,7 +239,7 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
         <select
           value={emotion}
           onChange={(e) => setEmotion(e.target.value)}
-          className="mt-2 w-full rounded-sm border border-border-strong bg-background px-4 py-3 font-body text-ink focus:border-gold focus:outline-none"
+          className="mt-2 w-full rounded-lg border border-border-strong bg-background px-4 py-3 font-body text-ink transition-colors focus:border-gold focus:outline-none"
         >
           {EMOTIONS.map((opt) => (
             <option key={opt} value={opt}>
@@ -223,7 +259,7 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
               key={String(opt)}
               type="button"
               onClick={() => setFollowedPlan(opt)}
-              className={`min-h-[44px] rounded-sm border px-4 font-body text-sm transition-colors ${
+              className={`min-h-[44px] rounded-lg border px-4 font-body text-sm transition-colors ${
                 followedPlan === opt
                   ? "border-gold bg-gold/10 text-ink"
                   : "border-border-strong text-ink-muted hover:border-gold-dim"
@@ -244,7 +280,7 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="What happened, what you'd repeat, what you'd change..."
-          className="mt-2 w-full rounded-sm border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+          className="mt-2 w-full rounded-lg border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint transition-colors focus:border-gold focus:outline-none"
         />
       </div>
 
@@ -287,5 +323,34 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
         )}
       </div>
     </form>
+  );
+}
+
+function UnitToggle({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="flex gap-1 rounded-full border border-border-strong p-0.5">
+      {options.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          onClick={() => onChange(opt.value)}
+          className={`min-w-[28px] rounded-full px-2 py-0.5 font-mono text-[11px] transition-colors ${
+            value === opt.value
+              ? "bg-gold text-background"
+              : "text-ink-faint hover:text-ink-muted"
+          }`}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
   );
 }

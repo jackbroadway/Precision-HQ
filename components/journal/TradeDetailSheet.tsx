@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { TradeForm } from "./TradeForm";
 import { TradeThumbnail } from "./TradeThumbnail";
+import { formatRisk, formatResult } from "@/lib/supabase/format";
 import type { Trade } from "@/lib/supabase/types";
 
 type Props = {
@@ -72,11 +73,8 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
             <div className="grid grid-cols-2 gap-4 font-body text-sm">
               <Field label="Direction" value={trade.direction} />
               <Field label="Session" value={trade.session} />
-              <Field label="Risk %" value={`${trade.risk_percent}%`} />
-              <Field
-                label="Result"
-                value={`${trade.result_r > 0 ? "+" : ""}${trade.result_r}R`}
-              />
+              <Field label="Risk" value={formatRisk(trade)} />
+              <Field label="Result" value={formatResult(trade)} />
               <Field label="Setup Tag" value={trade.setup_tag ?? "—"} />
               <Field label="Emotion" value={trade.emotion ?? "—"} />
               <Field

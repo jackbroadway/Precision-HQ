@@ -55,7 +55,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             type="button"
             disabled={busy}
             onClick={() => handleExport("csv")}
-            className="min-h-[44px] w-full rounded-sm border border-border-strong px-4 text-left font-body text-sm text-ink transition-colors hover:border-gold-dim disabled:opacity-60"
+            className="min-h-[44px] w-full rounded-lg border border-border-strong px-4 text-left font-body text-sm text-ink transition-colors hover:border-gold-dim disabled:opacity-60"
           >
             Export Trades (CSV)
           </button>
@@ -63,7 +63,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             type="button"
             disabled={busy}
             onClick={() => handleExport("json")}
-            className="min-h-[44px] w-full rounded-sm border border-border-strong px-4 text-left font-body text-sm text-ink transition-colors hover:border-gold-dim disabled:opacity-60"
+            className="min-h-[44px] w-full rounded-lg border border-border-strong px-4 text-left font-body text-sm text-ink transition-colors hover:border-gold-dim disabled:opacity-60"
           >
             Export Trades (JSON)
           </button>
@@ -73,7 +73,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             onClick={async () => {
               await signOut();
             }}
-            className="min-h-[44px] w-full rounded-sm border border-border-strong px-4 text-left font-body text-sm text-ink transition-colors hover:border-gold-dim disabled:opacity-60"
+            className="min-h-[44px] w-full rounded-lg border border-border-strong px-4 text-left font-body text-sm text-ink transition-colors hover:border-gold-dim disabled:opacity-60"
           >
             Sign Out
           </button>

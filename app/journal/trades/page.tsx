@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { TradeThumbnail } from "@/components/journal/TradeThumbnail";
 import { TradeDetailSheet } from "@/components/journal/TradeDetailSheet";
+import { formatResult } from "@/lib/supabase/format";
 import type { Trade } from "@/lib/supabase/types";
 
 export default function MyTradesPage() {
@@ -51,25 +52,24 @@ export default function MyTradesPage() {
             key={trade.id}
             type="button"
             onClick={() => setSelected(trade)}
-            className="flex w-full items-center gap-3 rounded-sm border border-border bg-surface p-3 text-left transition-colors hover:border-gold-dim"
+            className="flex w-full items-center gap-3 rounded-xl border border-border bg-surface p-3 text-left transition-colors hover:border-gold-dim"
           >
             {trade.screenshot_path ? (
               <TradeThumbnail path={trade.screenshot_path} />
             ) : (
-              <div className="h-14 w-14 shrink-0 rounded-sm bg-surface-raised" />
+              <div className="h-14 w-14 shrink-0 rounded-lg bg-surface-raised" />
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-heading text-sm uppercase tracking-wide text-ink">
+                <span className="font-heading text-sm normal-case tracking-normal text-ink">
                   {trade.pair}
                 </span>
                 <span
                   className={`font-mono text-sm ${
-                    trade.result_r >= 0 ? "text-gold" : "text-danger"
+                    trade.result_value >= 0 ? "text-gold" : "text-danger"
                   }`}
                 >
-                  {trade.result_r > 0 ? "+" : ""}
-                  {trade.result_r}R
+                  {formatResult(trade)}
                 </span>
               </div>
               <div className="mt-0.5 flex items-center gap-2 font-body text-xs text-ink-faint">

@@ -9,13 +9,22 @@ export function StatCard({
   stats: GroupStats;
   accent?: boolean;
 }) {
+  const resultLabel =
+    stats.unit === "currency"
+      ? "Profit"
+      : stats.unit === "mixed"
+        ? "Result"
+        : "R";
+
   return (
     <div
-      className={`rounded-lg border p-5 ${
-        accent ? "border-gold-dim/40 bg-gold/5" : "border-border bg-surface"
+      className={`rounded-2xl border p-5 transition-colors ${
+        accent
+          ? "border-gold-dim/40 bg-gold/5 shadow-[0_0_40px_-20px_rgba(201,160,106,0.5)]"
+          : "border-border bg-surface"
       }`}
     >
-      <p className="font-heading text-sm uppercase tracking-wide text-ink">
+      <p className="font-heading text-sm normal-case tracking-normal text-ink">
         {title}
       </p>
       <p className="mt-1 font-mono text-xs text-ink-faint">
@@ -33,23 +42,25 @@ export function StatCard({
         </div>
         <div>
           <p className="font-mono text-[10px] uppercase tracking-wide text-ink-faint">
-            Avg R
+            Avg {resultLabel}
           </p>
           <p className="mt-1 font-heading text-xl text-ink sm:text-2xl">
-            {stats.count ? stats.avgR.toFixed(2) : "—"}
+            {stats.count
+              ? `${stats.unit === "currency" ? "$" : ""}${stats.avgResult.toFixed(2)}`
+              : "—"}
           </p>
         </div>
         <div>
           <p className="font-mono text-[10px] uppercase tracking-wide text-ink-faint">
-            Total R
+            Total {resultLabel}
           </p>
           <p
             className={`mt-1 font-heading text-xl sm:text-2xl ${
-              stats.totalR >= 0 ? "text-gold" : "text-danger"
+              stats.totalResult >= 0 ? "text-gold" : "text-danger"
             }`}
           >
             {stats.count
-              ? `${stats.totalR > 0 ? "+" : ""}${stats.totalR.toFixed(2)}`
+              ? `${stats.totalResult > 0 ? "+" : ""}${stats.unit === "currency" ? "$" : ""}${stats.totalResult.toFixed(2)}`
               : "—"}
           </p>
         </div>

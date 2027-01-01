@@ -118,7 +118,7 @@ export default function WeeklyReviewPage() {
               value={reflection}
               onChange={(e) => setReflection(e.target.value)}
               placeholder="What went well this week? What needs work?"
-              className="mt-2 w-full rounded-sm border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+              className="mt-2 w-full rounded-lg border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
             />
             <button
               type="button"

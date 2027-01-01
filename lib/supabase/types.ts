@@ -19,6 +19,8 @@ export const EMOTIONS = [
 export type Direction = "Long" | "Short";
 export type Session = (typeof SESSIONS)[number];
 export type Emotion = (typeof EMOTIONS)[number];
+export type RiskUnit = "percent" | "currency";
+export type ResultUnit = "r" | "currency";
 
 export type Trade = {
   id: string;
@@ -26,8 +28,10 @@ export type Trade = {
   pair: string;
   direction: Direction;
   session: Session;
-  risk_percent: number;
-  result_r: number;
+  risk_value: number;
+  risk_unit: RiskUnit;
+  result_value: number;
+  result_unit: ResultUnit;
   setup_tag: string | null;
   emotion: string | null;
   followed_plan: boolean;

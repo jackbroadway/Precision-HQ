@@ -20,7 +20,7 @@ export function TradeThumbnail({ path }: { path: string }) {
   }, [path]);
 
   if (!url) {
-    return <div className="h-14 w-14 shrink-0 rounded-sm bg-surface-raised" />;
+    return <div className="h-14 w-14 shrink-0 rounded-lg bg-surface-raised" />;
   }
 
   // eslint-disable-next-line @next/next/no-img-element
@@ -28,7 +28,7 @@ export function TradeThumbnail({ path }: { path: string }) {
     <img
       src={url}
       alt="Trade screenshot"
-      className="h-14 w-14 shrink-0 rounded-sm object-cover"
+      className="h-14 w-14 shrink-0 rounded-lg object-cover"
     />
   );
 }

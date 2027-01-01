@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { SettingsSheet } from "./SettingsSheet";
 
 export function TopBar() {
@@ -8,9 +9,13 @@ export function TopBar() {
 
   return (
     <header className="sticky top-0 z-40 flex min-h-[56px] items-center justify-between border-b border-border bg-background/95 px-5 backdrop-blur-md">
-      <span className="font-heading text-sm uppercase tracking-wide text-gold">
-        Precision HQ Journal
-      </span>
+      <Image
+        src="/brand/logo.png"
+        alt="Precision HQ"
+        width={1013}
+        height={251}
+        className="h-7 w-auto"
+      />
       <button
         type="button"
         onClick={() => setOpen(true)}

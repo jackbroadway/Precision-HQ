@@ -62,7 +62,7 @@ export function LoginScreen() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-2 w-full rounded-sm border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+              className="mt-2 w-full rounded-lg border border-border-strong bg-transparent px-4 py-3 font-body text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
             />
             {error && (
               <p className="mt-3 font-body text-sm text-danger">{error}</p>
@@ -94,7 +94,7 @@ export function LoginScreen() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="12345678"
-              className="mt-2 w-full rounded-sm border border-border-strong bg-transparent px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+              className="mt-2 w-full rounded-lg border border-border-strong bg-transparent px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
             />
             {error && (
               <p className="mt-3 font-body text-sm text-danger">{error}</p>

@@ -73,7 +73,7 @@ export default function JournalLayout({
   return (
     <div className="min-h-screen bg-background">
       <TopBar />
-      <main className="container-px pb-24 pt-6">{children}</main>
+      <main className="container-px animate-fade-in pb-24 pt-6">{children}</main>
       <BottomNav />
     </div>
   );

@@ -16,7 +16,7 @@ export default function LogTradePage() {
       </p>
 
       {justSaved && (
-        <p className="mt-4 rounded-sm border border-gold-dim/40 bg-gold/5 px-4 py-3 font-body text-sm text-gold">
+        <p className="mt-4 rounded-lg border border-gold-dim/40 bg-gold/5 px-4 py-3 font-body text-sm text-gold">
           Trade logged. Find it under My Trades.
         </p>
       )}

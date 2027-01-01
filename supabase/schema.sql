@@ -354,3 +354,34 @@ grant select, insert, update, delete on public.trades to service_role;
 
 grant select, insert, update on public.weekly_reviews to authenticated;
 grant select, insert, update, delete on public.weekly_reviews to service_role;
+
+-- ---------------------------------------------------------------------
+-- 10. Let risk and result be logged in percent/R or in currency (NEW —
+-- run just this section).
+--
+-- risk_percent/result_r only ever stored a percent-of-account and an
+-- R-multiple. Renamed to risk_value/result_value (same numbers, just a
+-- name that doesn't lie about the unit), plus a unit column per trade
+-- so the app knows how to label and format whatever was actually typed.
+-- Existing rows default to the units they were always logged in.
+-- ---------------------------------------------------------------------
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'trades' and column_name = 'risk_percent'
+  ) then
+    alter table public.trades rename column risk_percent to risk_value;
+  end if;
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'trades' and column_name = 'result_r'
+  ) then
+    alter table public.trades rename column result_r to result_value;
+  end if;
+end $$;
+
+alter table public.trades add column if not exists risk_unit text
+  not null default 'percent' check (risk_unit in ('percent', 'currency'));
+alter table public.trades add column if not exists result_unit text
+  not null default 'r' check (result_unit in ('r', 'currency'));
