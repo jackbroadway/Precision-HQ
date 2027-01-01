@@ -29,12 +29,12 @@ const FALLBACK: Instrument[] = [
   {
     symbol: "XAU/USD",
     label: "Gold",
-    price: 2084.24,
-    change: -5.21,
-    changePercent: -0.25,
-    dayHigh: 2095.2,
-    dayLow: 2083.1,
-    series: [2095, 2092, 2090, 2093, 2089, 2086, 2088, 2084],
+    price: 3577.42,
+    change: -8.15,
+    changePercent: -0.23,
+    dayHigh: 3592.8,
+    dayLow: 3571.2,
+    series: [3592, 3588, 3583, 3586, 3580, 3578, 3581, 3577],
   },
   {
     symbol: "EUR/USD",

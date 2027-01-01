@@ -94,12 +94,15 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
               </svg>
             </span>
 
-            <h1 className="mt-4 max-w-2xl text-h1 font-semibold normal-case tracking-normal text-ink">
-              Learn To Trade <span className="text-gold-underline text-gold">With Precision</span>
+            <h1 className="mt-4 max-w-4xl text-h1 font-semibold normal-case tracking-normal text-ink">
+              Master Forex &amp; Gold Trading{" "}
+              <span className="text-gold-underline text-gold">With Expert Mentorship</span>
             </h1>
 
-            <p className="mt-3 max-w-md font-heading text-base font-medium normal-case text-ink-muted sm:text-lg">
-              Trade ideas sent daily.
+            <p className="mt-3 max-w-md font-body text-base font-normal normal-case text-ink-muted sm:text-lg">
+              Learn proven price action strategies, get personalized
+              guidance, and join a community of traders committed to
+              consistent profitability.
             </p>
 
             <div className="mt-6 w-full">
