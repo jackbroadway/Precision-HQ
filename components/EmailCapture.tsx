@@ -128,7 +128,7 @@ export function EmailCapture() {
           disabled={status === "sending"}
           className="flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full btn-gold-glow px-5 font-heading text-sm normal-case tracking-normal text-background transition-all hover:opacity-90 disabled:opacity-60"
         >
-          {status === "sending" ? "Sending..." : "Get Started"}
+          {status === "sending" ? "Sending..." : "Start Free"}
           {status !== "sending" && (
             <svg
               viewBox="0 0 24 24"

@@ -79,7 +79,7 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
             />
 
             <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-dim/40 bg-gold/5 px-4 py-1.5 font-body text-sm normal-case tracking-normal text-gold shadow-[0_0_24px_-8px_rgba(201,160,106,0.5)]">
-              Start Your Journey With Precision HQ
+              Free Client Dashboard · No Card Needed
               <svg
                 viewBox="0 0 24 24"
                 className="h-3.5 w-3.5"
@@ -100,13 +100,38 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
             </h1>
 
             <p className="mt-3 max-w-md font-body text-base font-normal normal-case text-ink-muted sm:text-lg">
-              Learn proven price action strategies, get personalized
-              guidance, and join a community of traders committed to
-              consistent profitability.
+              Get instant access to your own free client dashboard: a daily
+              pre-trade checklist, a live economic calendar and a private
+              trade journal, built to keep you consistent from day one.
             </p>
 
             <div className="mt-6 w-full">
               <EmailCapture />
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+              {["Trade journal", "Economic calendar", "Daily checklist"].map(
+                (item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1.5 font-body text-xs text-ink-faint"
+                  >
+                    <svg
+                      viewBox="0 0 20 20"
+                      className="h-3.5 w-3.5 shrink-0 text-gold"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 10.5l3.5 3.5L16 5.5" />
+                    </svg>
+                    {item}
+                  </span>
+                )
+              )}
             </div>
 
             <div className="mt-4 inline-flex items-center gap-3 rounded-full bg-ink px-3 py-2 shadow-lg">
