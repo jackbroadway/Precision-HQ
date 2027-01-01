@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Inter, IBM_Plex_Mono } from "next/font/google";
-import { links } from "@/lib/config";
+import { links, analytics } from "@/lib/config";
 import "./globals.css";
 
 // Headings and body both use Inter now (a clean, plain sans — no more
@@ -83,15 +83,14 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
         {children}
-        <Script
-          async
-          src="https://plausible.io/js/pa-Gihx6RhuQD_XfMnNAEe1M.js"
-          strategy="afterInteractive"
-        />
-        <Script id="plausible-queue" strategy="beforeInteractive">
-          {`window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-  plausible.init()`}
-        </Script>
+        {analytics.goatcounterCode && (
+          <Script
+            async
+            data-goatcounter={`https://${analytics.goatcounterCode}.goatcounter.com/count`}
+            src="//gc.zgo.at/count.js"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

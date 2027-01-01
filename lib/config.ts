@@ -123,3 +123,15 @@ export const media = {
   heroVideoUrl: "/video/hero-background.mp4",
   heroPosterUrl: "",
 } as const;
+
+/**
+ * GoatCounter site code (the subdomain before ".goatcounter.com"). Not
+ * secret - it's published in the tracking script tag anyway. Sign up for
+ * a free account at goatcounter.com, set this to whatever code they
+ * assign the site, then add a GOATCOUNTER_API_TOKEN Netlify env var
+ * (created in the GoatCounter dashboard under Settings -> API, with the
+ * "Read statistics" permission) so the admin Traffic box can read it back.
+ */
+export const analytics = {
+  goatcounterCode: "",
+} as const;

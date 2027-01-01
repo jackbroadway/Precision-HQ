@@ -1,10 +1,22 @@
-// Thin wrapper around Plausible's queueing shim (see app/layout.tsx), so
-// calling this before the script has finished loading still works instead
-// of throwing, and it's a no-op if Plausible is blocked entirely.
+// Thin wrapper around GoatCounter's client API (see app/layout.tsx), so
+// calling this before the script has finished loading is just a no-op
+// instead of throwing, same as if GoatCounter is blocked entirely.
 export function trackEvent(name: string, props?: Record<string, string>) {
   if (typeof window === "undefined") return;
-  const plausible = (window as typeof window & {
-    plausible?: (name: string, opts?: { props?: Record<string, string> }) => void;
-  }).plausible;
-  plausible?.(name, props ? { props } : undefined);
+  const goatcounter = (
+    window as typeof window & {
+      goatcounter?: {
+        count?: (opts: { path: string; title?: string; event?: boolean }) => void;
+      };
+    }
+  ).goatcounter;
+
+  const extra =
+    props && Object.keys(props).length > 0
+      ? ` (${Object.entries(props)
+          .map(([key, value]) => `${key}=${value}`)
+          .join(", ")})`
+      : "";
+
+  goatcounter?.count?.({ path: `${name}${extra}`, event: true });
 }

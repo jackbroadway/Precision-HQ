@@ -14,10 +14,10 @@ exports.handler = async (event) => {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const adminEmail = process.env.ADMIN_EMAIL;
-  const plausibleApiKey = process.env.PLAUSIBLE_API_KEY;
-  const siteId = process.env.PLAUSIBLE_SITE_ID || "precisionhq.io";
+  const goatcounterToken = process.env.GOATCOUNTER_API_TOKEN;
+  const goatcounterCode = process.env.GOATCOUNTER_SITE_CODE;
 
-  if (!supabaseUrl || !anonKey || !adminEmail || !plausibleApiKey) {
+  if (!supabaseUrl || !anonKey || !adminEmail || !goatcounterToken || !goatcounterCode) {
     return {
       statusCode: 500,
       body: JSON.stringify({ error: "Analytics environment variables not configured." }),
@@ -39,20 +39,28 @@ exports.handler = async (event) => {
   }
 
   try {
-    const res = await fetch(
-      `https://plausible.io/api/v1/stats/aggregate?site_id=${encodeURIComponent(siteId)}&period=7d&metrics=visitors,pageviews,events`,
-      { headers: { Authorization: `Bearer ${plausibleApiKey}` } }
-    );
-    if (!res.ok) throw new Error(`Plausible responded ${res.status}`);
-    const data = await res.json();
+    const base = `https://${goatcounterCode}.goatcounter.com/api/v0`;
+    const headers = { Authorization: `Bearer ${goatcounterToken}` };
+
+    // Omitting start/end gives GoatCounter's own default window: the last
+    // full 7 days up to right now, which is exactly what this box shows.
+    const [totalRes, hitsRes] = await Promise.all([
+      fetch(`${base}/stats/total`, { headers }),
+      fetch(`${base}/stats/hits`, { headers }),
+    ]);
+    if (!totalRes.ok) throw new Error(`GoatCounter responded ${totalRes.status}`);
+    if (!hitsRes.ok) throw new Error(`GoatCounter responded ${hitsRes.status}`);
+
+    const totalData = await totalRes.json();
+    const hitsData = await hitsRes.json();
 
     return {
       statusCode: 200,
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        pageViews: data.results?.pageviews?.value ?? 0,
-        uniqueSessions: data.results?.visitors?.value ?? 0,
-        totalClicks: data.results?.events?.value ?? 0,
+        pageViews: hitsData.total ?? 0,
+        uniqueSessions: totalData.total ?? 0,
+        totalClicks: totalData.total_events ?? 0,
       }),
     };
   } catch (err) {
