@@ -69,16 +69,22 @@ export function EconomicCalendar() {
       </p>
 
       {holidays.length > 0 && (
-        <div className="mt-3 space-y-1">
+        <div className="mt-3 space-y-1.5">
           {holidays.map((h) => (
-            <p key={h.country} className="font-body text-sm text-ink-muted">
-              Bank holiday in {h.country} ({h.name})
-            </p>
+            <div key={h.country} className="flex items-start gap-2">
+              <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+              <p className="font-body text-sm text-ink-muted">
+                Bank holiday in {h.country} ({h.name})
+              </p>
+            </div>
           ))}
           {events.length === 0 && (
-            <p className="font-body text-sm text-ink-muted">
-              Lighter news flow expected today.
-            </p>
+            <div className="flex items-start gap-2">
+              <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+              <p className="font-body text-sm text-ink-muted">
+                Lighter news flow expected today.
+              </p>
+            </div>
           )}
         </div>
       )}
