@@ -8,6 +8,7 @@ import { MentorshipOverview } from "@/components/apply/MentorshipOverview";
 import { CoveragePillars } from "@/components/apply/CoveragePillars";
 import { ProcessSteps } from "@/components/apply/ProcessSteps";
 import { ProofLink } from "@/components/apply/ProofLink";
+import { StickyApplyBar } from "@/components/apply/StickyApplyBar";
 
 export const metadata = {
   title: "1:1 Mentorship — Precision HQ",
@@ -57,6 +58,7 @@ export default function ApplyPage() {
           <ProofLink />
         </main>
         <Footer />
+        <StickyApplyBar />
       </ApplyGate>
     </>
   );
