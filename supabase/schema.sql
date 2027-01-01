@@ -208,3 +208,130 @@ begin
   return jsonb_build_object();
 end;
 $$;
+
+-- ---------------------------------------------------------------------
+-- 8. Enforce the 'journal' entitlement at the database level (NEW — run
+-- just this section).
+--
+-- Sections 6/7 only taught the app's UI to hide the journal from anyone
+-- without a 'journal' entitlement. That's not real enforcement: the
+-- trades/weekly_reviews policies from sections 2/3 only ever checked
+-- "is this your own row", not "do you actually have journal access" —
+-- so once signup is open to everyone, any signed-in account could call
+-- the Supabase API directly and use the journal for free, bypassing the
+-- UI gate entirely. This replaces those policies so the database itself
+-- requires a 'journal' entitlement, not just matching user_id.
+-- ---------------------------------------------------------------------
+drop policy if exists "Members can view their own trades" on public.trades;
+create policy "Members can view their own trades" on public.trades
+  for select using (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  );
+
+drop policy if exists "Members can insert their own trades" on public.trades;
+create policy "Members can insert their own trades" on public.trades
+  for insert with check (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  );
+
+drop policy if exists "Members can update their own trades" on public.trades;
+create policy "Members can update their own trades" on public.trades
+  for update using (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  ) with check (auth.uid() = user_id);
+
+drop policy if exists "Members can delete their own trades" on public.trades;
+create policy "Members can delete their own trades" on public.trades
+  for delete using (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  );
+
+drop policy if exists "Members can view their own weekly reviews" on public.weekly_reviews;
+create policy "Members can view their own weekly reviews" on public.weekly_reviews
+  for select using (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  );
+
+drop policy if exists "Members can insert their own weekly reviews" on public.weekly_reviews;
+create policy "Members can insert their own weekly reviews" on public.weekly_reviews
+  for insert with check (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  );
+
+drop policy if exists "Members can update their own weekly reviews" on public.weekly_reviews;
+create policy "Members can update their own weekly reviews" on public.weekly_reviews
+  for update using (
+    auth.uid() = user_id
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  ) with check (auth.uid() = user_id);
+
+drop policy if exists "Members can view their own screenshots" on storage.objects;
+create policy "Members can view their own screenshots" on storage.objects
+  for select using (
+    bucket_id = 'trade-screenshots'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  );
+
+drop policy if exists "Members can upload their own screenshots" on storage.objects;
+create policy "Members can upload their own screenshots" on storage.objects
+  for insert with check (
+    bucket_id = 'trade-screenshots'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  );
+
+drop policy if exists "Members can update their own screenshots" on storage.objects;
+create policy "Members can update their own screenshots" on storage.objects
+  for update using (
+    bucket_id = 'trade-screenshots'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  );
+
+drop policy if exists "Members can delete their own screenshots" on storage.objects;
+create policy "Members can delete their own screenshots" on storage.objects
+  for delete using (
+    bucket_id = 'trade-screenshots'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and exists (
+      select 1 from public.entitlements
+      where product = 'journal' and lower(email) = lower(auth.jwt() ->> 'email')
+    )
+  );
