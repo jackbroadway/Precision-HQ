@@ -35,8 +35,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end bg-black/60 sm:items-center sm:justify-center">
-      <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-lg border border-border bg-surface p-6 sm:max-w-sm sm:rounded-lg">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 px-4">
+      <div className="max-h-[80dvh] w-full max-w-sm overflow-y-auto rounded-lg border border-border bg-surface p-6">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-lg uppercase tracking-wide text-ink">
             Settings

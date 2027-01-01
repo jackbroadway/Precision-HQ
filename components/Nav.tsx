@@ -77,7 +77,13 @@ export function Nav({ withBanner = false }: { withBanner?: boolean }) {
           ))}
         </ul>
 
-        <div className="hidden lg:block">
+        <div className="hidden items-center gap-5 lg:flex">
+          <Link
+            href="/dashboard"
+            className="font-mono text-xs uppercase tracking-[0.15em] text-ink-muted transition-colors hover:text-gold"
+          >
+            Client Login
+          </Link>
           <Button href={links.joinFree} variant="primary" className="px-5 py-2.5 text-sm">
             Start Free Here
           </Button>
@@ -136,6 +142,13 @@ export function Nav({ withBanner = false }: { withBanner?: boolean }) {
           >
             Start Free Here
           </Button>
+          <Link
+            href="/dashboard"
+            onClick={() => setMenuOpen(false)}
+            className="mt-4 block text-center font-mono text-xs uppercase tracking-[0.15em] text-ink-muted transition-colors hover:text-gold"
+          >
+            Client Login
+          </Link>
         </div>
       )}
 

@@ -156,10 +156,12 @@ export default function DashboardPage() {
               title="VIP Access"
               description="Our highest tier of daily signals and support, for members who want more than the free channel."
               included={[
-                "Daily trade ideas community chat",
+                "Daily trade ideas",
+                "Community chat",
                 "Trade breakdowns & educational videos",
                 "Weekly market outlooks",
                 "News updates",
+                "Mindset tips",
               ]}
               status={checkingAccess ? undefined : hasVip ? "active" : "inactive"}
               cta={
