@@ -16,7 +16,7 @@ type Instrument = {
 };
 
 const META: Record<string, { icon: string; iconBg: string }> = {
-  "XAU/USD": { icon: "AU", iconBg: "bg-amber-500" },
+  "XAU/USD": { icon: "XAU", iconBg: "bg-amber-500" },
   "EUR/USD": { icon: "\u20ac", iconBg: "bg-blue-500" },
   "GBP/USD": { icon: "\u00a3", iconBg: "bg-cyan-500" },
 };
@@ -39,27 +39,27 @@ const FALLBACK: Instrument[] = [
   {
     symbol: "EUR/USD",
     label: "EUR/USD",
-    price: 1.0892,
-    change: 0.0002,
-    changePercent: 0.02,
-    dayHigh: 1.0898,
-    dayLow: 1.0868,
-    series: [1.0868, 1.0871, 1.0875, 1.088, 1.0883, 1.0887, 1.089, 1.0892],
+    price: 1.05403,
+    change: -0.00017,
+    changePercent: -0.02,
+    dayHigh: 1.05610,
+    dayLow: 1.05290,
+    series: [1.0561, 1.0554, 1.0549, 1.0552, 1.0547, 1.0543, 1.0538, 1.05403],
   },
   {
     symbol: "GBP/USD",
     label: "GBP/USD",
-    price: 1.275,
-    change: 0.0005,
-    changePercent: 0.04,
-    dayHigh: 1.2765,
-    dayLow: 1.2738,
-    series: [1.2738, 1.2745, 1.2742, 1.2748, 1.2752, 1.2749, 1.2751, 1.275],
+    price: 1.26641,
+    change: -0.00021,
+    changePercent: -0.02,
+    dayHigh: 1.26890,
+    dayLow: 1.26510,
+    series: [1.2689, 1.2681, 1.2675, 1.2678, 1.267, 1.2666, 1.2662, 1.26641],
   },
 ];
 
 function formatPrice(symbol: string, value: number) {
-  return symbol === "XAU/USD" ? value.toFixed(2) : value.toFixed(4);
+  return symbol === "XAU/USD" ? value.toFixed(2) : value.toFixed(5);
 }
 
 function Sparkline({ series, up }: { series: number[]; up: boolean }) {
