@@ -7,8 +7,11 @@ export function formatRisk(trade: Pick<Trade, "risk_value" | "risk_unit">) {
 }
 
 export function formatResult(trade: Pick<Trade, "result_value" | "result_unit">) {
-  const sign = trade.result_value > 0 ? "+" : "";
-  return trade.result_unit === "currency"
-    ? `${sign}$${trade.result_value}`
-    : `${sign}${trade.result_value}R`;
+  const { result_value: value, result_unit: unit } = trade;
+  // Sign goes before the currency symbol ("-$50"), never after it ("$-50").
+  const sign = value < 0 ? "-" : value > 0 ? "+" : "";
+  const magnitude = Math.abs(value);
+  return unit === "currency"
+    ? `${sign}$${magnitude}`
+    : `${sign}${magnitude}R`;
 }
