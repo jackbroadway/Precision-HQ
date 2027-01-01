@@ -22,9 +22,10 @@ const IMPACT_STYLES: Record<string, string> = {
 function formatTime(time: string) {
   const d = new Date(time.replace(" ", "T") + "Z");
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleTimeString(undefined, {
+  return d.toLocaleTimeString("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Europe/London",
   });
 }
 
@@ -55,7 +56,8 @@ export function EconomicCalendar() {
   return (
     <div className="mt-6 rounded-lg border border-border bg-surface p-4">
       <p className="font-mono text-xs uppercase tracking-wide text-ink-faint">
-        Today&rsquo;s Economic Events
+        Today&rsquo;s Economic Events{" "}
+        <span className="text-ink-faint/70">(UK Time)</span>
       </p>
       <div className="mt-3 space-y-2">
         {events.map((e, i) => (

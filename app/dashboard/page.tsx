@@ -21,6 +21,17 @@ export default function DashboardPage() {
   const [selectedTopic, setSelectedTopic] = useState<TopicKey>("overview");
   const [name, setName] = useState<string | null>(null);
   const [askForName, setAskForName] = useState(false);
+  const [today, setToday] = useState<string | null>(null);
+
+  useEffect(() => {
+    setToday(
+      new Date().toLocaleDateString(undefined, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }),
+    );
+  }, []);
 
   useEffect(() => {
     if (!session) return;
@@ -78,7 +89,12 @@ export default function DashboardPage() {
         <div className="mx-auto max-w-2xl">
           {selectedTopic === "overview" && (
             <div className="text-center sm:text-left">
-              <h1 className="font-heading text-2xl uppercase tracking-wide text-ink">
+              {today && (
+                <p className="font-mono text-xs uppercase tracking-wide text-gold">
+                  {today}
+                </p>
+              )}
+              <h1 className="mt-1 font-heading text-2xl uppercase tracking-wide text-ink">
                 Client Dashboard
               </h1>
               {name && (
