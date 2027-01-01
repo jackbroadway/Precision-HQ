@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Montserrat, Inter, IBM_Plex_Mono } from "next/font/google";
+import { links } from "@/lib/config";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -48,6 +49,16 @@ export const metadata: Metadata = {
   },
 };
 
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  name: "Precision HQ",
+  url: siteUrl,
+  logo: `${siteUrl}/og-image.png`,
+  description,
+  sameAs: [links.instagram, links.tiktok, links.joinFree],
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -59,6 +70,10 @@ export default function RootLayout({
       className={`${montserrat.variable} ${inter.variable} ${ibmPlexMono.variable}`}
     >
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         {children}
         <Script
           async
