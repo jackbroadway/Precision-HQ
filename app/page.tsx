@@ -3,7 +3,6 @@ import { VideoHero } from "@/components/preview/VideoHero";
 import { CoreInstruments } from "@/components/CoreInstruments";
 import { Problem } from "@/components/Problem";
 import { Method } from "@/components/Method";
-import { Indicator } from "@/components/Indicator";
 import { Testimonials } from "@/components/Testimonials";
 import { FAQ } from "@/components/FAQ";
 import { FinalCTA } from "@/components/FinalCTA";
@@ -19,6 +18,10 @@ import { ScrollNudge } from "@/components/ScrollNudge";
 // Jack's request - not deleted, just not rendered. The hero's "Get Free
 // Trade Ideas" button is the only join-free CTA now.
 
+// Indicator (the Precision Sniper homepage section) is disabled for now,
+// per Jack's request - not deleted, just not rendered. Members with
+// access still reach it through its own tile on /dashboard.
+
 export default function Home() {
   return (
     <>
@@ -29,7 +32,6 @@ export default function Home() {
         <Testimonials />
         <Problem />
         <Method />
-        <Indicator />
         <FAQ />
         <FinalCTA />
       </main>

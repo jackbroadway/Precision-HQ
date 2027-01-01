@@ -122,6 +122,16 @@
     box-shadow: 0 0 90px 12px rgba(201, 160, 106, 0.75);
   }
 
+  /* Hides the scrollbar on a horizontally-scrollable row (e.g. the
+     member video carousel on mobile) without removing scroll itself. */
+  .scrollbar-hide {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
   .noise-overlay {
     position: absolute;
     inset: 0;

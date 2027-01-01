@@ -101,15 +101,16 @@ export function Testimonials() {
 
       <Reveal
         stagger
-        className="container-px mx-auto mt-10 flex flex-wrap justify-center gap-6"
+        className="mx-auto mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scrollbar-hide px-5 pb-1 sm:container-px sm:flex-wrap sm:justify-center sm:gap-6 sm:overflow-visible sm:px-8 sm:pb-0 sm:snap-none lg:px-10"
       >
         {MEMBER_VIDEOS.map((video) => (
-          <FeaturedVideoCard
-            key={video.src}
-            src={video.src}
-            poster={video.poster}
-            posterPosition={video.posterPosition}
-          />
+          <div key={video.src} className="shrink-0 snap-center sm:shrink">
+            <FeaturedVideoCard
+              src={video.src}
+              poster={video.poster}
+              posterPosition={video.posterPosition}
+            />
+          </div>
         ))}
       </Reveal>
 
