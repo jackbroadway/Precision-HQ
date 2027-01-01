@@ -80,7 +80,7 @@ export default function DashboardPage() {
             ) : (
               <a
                 href={links.indicatorCheckout}
-                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full bg-gold px-5 font-heading text-xs uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full bg-gradient-to-r from-gold to-gold-bright shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
               >
                 Get Access — {indicatorPrice}
               </a>
@@ -97,7 +97,7 @@ export default function DashboardPage() {
               links.vipPrivateChannel ? (
                 <a
                   href={links.vipPrivateChannel}
-                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full bg-gold px-5 font-heading text-xs uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full bg-gradient-to-r from-gold to-gold-bright shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
                 >
                   Open VIP Channel
                 </a>
@@ -113,7 +113,7 @@ export default function DashboardPage() {
             ) : (
               <a
                 href={links.vipEliteInterest}
-                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full border border-gold/50 bg-gold/10 px-5 font-heading text-xs uppercase tracking-wide text-gold transition-colors hover:bg-gold/20"
+                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full border border-gold/50 bg-gold/10 px-5 font-heading text-xs normal-case tracking-normal text-gold shadow-[0_0_20px_-10px_rgba(201,160,106,0.6)] transition-all hover:bg-gold/20 hover:shadow-[0_0_28px_-8px_rgba(201,160,106,0.8)]"
               >
                 Request Access
               </a>
@@ -137,7 +137,7 @@ export default function DashboardPage() {
           >
             <a
               href="/journal"
-              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full bg-gold px-5 font-heading text-xs uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full bg-gradient-to-r from-gold to-gold-bright shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
             >
               Open Journal
             </a>

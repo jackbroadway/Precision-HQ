@@ -12,10 +12,11 @@ type ButtonProps = {
 };
 
 const base =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-7 py-3.5 font-heading text-base uppercase tracking-wide transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-7 py-3.5 font-heading text-base normal-case tracking-normal transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 
 const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
-  primary: "bg-gold text-background hover:bg-gold-bright",
+  primary:
+    "bg-gradient-to-r from-gold to-gold-bright text-background shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]",
   secondary:
     "border border-border-strong text-ink hover:border-gold hover:text-gold",
 };

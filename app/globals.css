@@ -10,7 +10,7 @@
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
-    scrollbar-color: #8f6f45 #0a0800;
+    scrollbar-color: #9c7b47 #0a0800;
     scrollbar-width: thin;
     /* Offsets anchor-link jumps (#method, #offers, #jack, etc.) so the
        fixed Nav bar doesn't cover the top of the target section. */
@@ -36,13 +36,13 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #8f6f45;
+    background: #9c7b47;
     border-radius: 999px;
     border: 2px solid #0a0800;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #d4a373;
+    background: #c9a06a;
   }
 
   h1,
@@ -53,7 +53,7 @@
   }
 
   ::selection {
-    background: rgba(212, 163, 115, 0.32);
+    background: rgba(201, 160, 106, 0.32);
     color: #f3f1e8;
   }
 }
@@ -82,9 +82,9 @@
     background: linear-gradient(
       90deg,
       transparent,
-      #d4a373 15%,
-      #e8c08f 50%,
-      #d4a373 85%,
+      #c9a06a 15%,
+      #dec08a 50%,
+      #c9a06a 85%,
       transparent
     );
     border-radius: 999px;

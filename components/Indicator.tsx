@@ -77,7 +77,7 @@ export function Indicator() {
 
         <Reveal
           delay={0.1}
-          className="flex flex-col rounded-2xl border border-gold bg-gradient-to-b from-surface-raised to-surface p-7 shadow-[0_0_40px_-12px_rgba(212,163,115,0.35)] lg:h-fit"
+          className="flex flex-col rounded-2xl border border-gold bg-gradient-to-b from-surface-raised to-surface p-7 shadow-[0_0_40px_-12px_rgba(201,160,106,0.35)] lg:h-fit"
         >
           <span className="font-mono text-xs uppercase tracking-[0.15em] text-gold">
             Sniper Indicator

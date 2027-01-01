@@ -284,7 +284,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
           <button
             type="button"
             onClick={() => setStage("question")}
-            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-gold px-7 py-3 font-heading text-sm uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-gold to-gold-bright shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-7 py-3 font-heading text-sm normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
           >
             Continue →
           </button>
@@ -339,7 +339,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
                     href: links.mentorshipEnquiry,
                   })
                 }
-                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-gold px-7 py-3.5 font-heading text-base uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-gold to-gold-bright shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-7 py-3.5 font-heading text-base normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
               >
                 Message Me On Telegram
               </a>
@@ -462,7 +462,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
             <button
               type="button"
               onClick={() => goNext()}
-              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-gold px-7 py-3 font-heading text-sm uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-gold to-gold-bright shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-7 py-3 font-heading text-sm normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
             >
               OK →
             </button>
