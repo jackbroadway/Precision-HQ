@@ -99,16 +99,20 @@ export function Sidebar({
         <NavSection label="Membership">
           {membership.map((item) => {
             if (item.kind !== "topic") return null;
-            const locked = item.comingSoon || item.unlocked === false;
+            const locked = item.unlocked === false && !item.comingSoon;
             return (
               <button
                 key={item.key}
-                onClick={() => !item.comingSoon && select(item.key)}
-                disabled={item.comingSoon}
+                onClick={() => select(item.key)}
                 className={navItemClass(selectedTopic === item.key, locked)}
               >
                 <Icon name={item.icon} />
                 <span className="flex-1 truncate text-left">{item.label}</span>
+                {item.comingSoon && (
+                  <span className="shrink-0 rounded-full bg-gold/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-gold">
+                    Soon
+                  </span>
+                )}
                 {locked && <Icon name="lock" className="h-3.5 w-3.5 shrink-0" />}
               </button>
             );

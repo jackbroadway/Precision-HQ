@@ -253,17 +253,22 @@ export default function DashboardPage() {
               icon="course"
               badge="Self-Paced"
               title="Trading Course"
-              description="Step-by-step lessons on our strategy, for members who want to learn the method in their own time."
+              description="A structured, self-paced course teaching our exact high-to-low method from the ground up. Currently in production."
               included={[
-                "Step-by-step strategy lessons",
-                "Learn at your own pace",
-                "Coming soon",
+                "Step-by-step video lessons on our high-to-low method",
+                "Real trade breakdowns & worked examples",
+                "Learn at your own pace, revisit anytime",
               ]}
               status="coming-soon"
               cta={
-                <p className="text-center font-body text-sm text-ink-faint">
-                  Coming soon.
-                </p>
+                <a
+                  href={links.joinFree}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-gold/50 bg-gold/10 px-8 font-heading text-sm normal-case tracking-normal text-gold shadow-[0_0_20px_-10px_rgba(201,160,106,0.6)] transition-all hover:bg-gold/20 hover:shadow-[0_0_28px_-8px_rgba(201,160,106,0.8)]"
+                >
+                  Get Notified When It Drops
+                </a>
               }
             />
           )}
