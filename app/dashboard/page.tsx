@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { useSession } from "@/lib/supabase/useSession";
 import { LoginScreen } from "@/components/journal/LoginScreen";
-import { Sidebar } from "@/components/dashboard/Sidebar";
-import { MentorshipCard } from "@/components/dashboard/MentorshipCard";
+import { Sidebar, type TopicKey } from "@/components/dashboard/Sidebar";
+import { TopicCard } from "@/components/dashboard/TopicCard";
 import { getMyEntitlements } from "@/lib/supabase/entitlements";
-import { signOut } from "@/lib/supabase/auth";
 import { links, indicatorPrice } from "@/lib/config";
 
 export default function DashboardPage() {
@@ -17,6 +15,7 @@ export default function DashboardPage() {
   const [hasJournal, setHasJournal] = useState(false);
   const [checkingAccess, setCheckingAccess] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState<TopicKey>("overview");
 
   useEffect(() => {
     if (!session) return;
@@ -49,196 +48,181 @@ export default function DashboardPage() {
   return (
     <div className="flex min-h-screen bg-background">
       <Sidebar
+        selectedTopic={selectedTopic}
+        onSelectTopic={setSelectedTopic}
         hasIndicator={hasIndicator}
         hasVip={hasVip}
         hasJournal={hasJournal}
         isAdmin={isAdmin}
       />
 
-      <div className="min-w-0 flex-1 px-5 pb-16 pt-10">
+      <div className="min-w-0 flex-1 px-5 pb-16 pt-20 md:pt-10">
         <div className="mx-auto max-w-2xl">
-          <div className="flex items-center justify-between md:hidden">
-            <Image
-              src="/brand/logo.png"
-              alt="Precision HQ"
-              width={1013}
-              height={251}
-              className="h-8 w-auto"
-            />
-            <button
-              onClick={() => signOut()}
-              className="font-mono text-xs uppercase tracking-wide text-ink-faint transition-colors hover:text-gold"
-            >
-              Sign Out
-            </button>
-          </div>
+          {selectedTopic === "overview" && (
+            <div className="text-center sm:text-left">
+              <h1 className="font-heading text-2xl uppercase tracking-wide text-ink">
+                Client Dashboard
+              </h1>
+              <p className="mt-2 font-body text-sm text-ink-muted">
+                Pick something from the sidebar to see what&rsquo;s included
+                and what to do next.
+              </p>
+            </div>
+          )}
 
-          <h1 className="mt-8 font-heading text-2xl uppercase tracking-wide text-ink md:mt-0">
-            Member Dashboard
-          </h1>
-          <p className="mt-1 font-body text-sm text-ink-muted">
-            Everything you have access to, in one place.
-          </p>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <Tile
-            title="Free Channel"
-            description="Daily trade ideas and community updates."
-            active
-          >
-            <a
-              href={links.joinFree}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
-            >
-              Open Telegram
-            </a>
-          </Tile>
-
-          <MentorshipCard />
-
-          <Tile
-            id="vip"
-            title="VIP Access"
-            description="Our highest tier of daily signals and support."
-            active={hasVip}
-            loading={checkingAccess}
-          >
-            {hasVip ? (
-              links.vipPrivateChannel ? (
+          {selectedTopic === "freeChannel" && (
+            <TopicCard
+              icon="channel"
+              badge="Community"
+              title="Free Channel"
+              description="Daily trade ideas and community updates, open to every member at no cost."
+              included={[
+                "Daily trade ideas posted live",
+                "Community updates & market commentary",
+                "100% free, no catch",
+              ]}
+              status="active"
+              cta={
                 <a
-                  href={links.vipPrivateChannel}
-                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
+                  href={links.joinFree}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-full btn-gold-glow px-8 font-heading text-sm normal-case tracking-normal text-background transition-shadow"
                 >
-                  Open VIP Channel
+                  Open Telegram
                 </a>
-              ) : (
-                <p className="font-body text-sm text-ink-muted">
-                  Access active —{" "}
-                  <a href={links.vipEliteInterest} className="text-gold underline">
-                    message us
-                  </a>{" "}
-                  for your invite link.
+              }
+            />
+          )}
+
+          {selectedTopic === "mentorship" && (
+            <TopicCard
+              icon="people"
+              badge="Personal Coaching"
+              title="1-to-1 Mentorship"
+              description="Our premium mentoring service for traders who want direct guidance and faster progress."
+              included={[
+                "Weekly private 1:1 video calls",
+                "Live trade breakdowns",
+                "Personalised trading plan",
+                "Entry, stop & target refinement",
+                "Risk management & mindset coaching",
+                "Two month structured program",
+              ]}
+              tiles={[
+                { icon: "chat", label: "Direct Support" },
+                { icon: "target", label: "Personalised Plan" },
+                { icon: "call", label: "Live Trade Calls" },
+              ]}
+              footnote="Built to help you trade with clarity, structure and confidence - no guessing, no noise."
+              cta={
+                <a
+                  href="/apply"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-full btn-gold-glow px-8 font-heading text-sm normal-case tracking-normal text-background transition-shadow"
+                >
+                  Enquire Now
+                </a>
+              }
+            />
+          )}
+
+          {selectedTopic === "vip" && (
+            <TopicCard
+              icon="vip"
+              badge="Premium Tier"
+              title="VIP Access"
+              description="Our highest tier of daily signals and support, for members who want more than the free channel."
+              included={[
+                "Daily signals & trade alerts",
+                "Priority support access",
+                "Our highest tier of guidance",
+              ]}
+              status={checkingAccess ? undefined : hasVip ? "active" : "inactive"}
+              cta={
+                hasVip ? (
+                  links.vipPrivateChannel ? (
+                    <a
+                      href={links.vipPrivateChannel}
+                      className="inline-flex min-h-[48px] items-center justify-center rounded-full btn-gold-glow px-8 font-heading text-sm normal-case tracking-normal text-background transition-shadow"
+                    >
+                      Open VIP Channel
+                    </a>
+                  ) : (
+                    <p className="text-center font-body text-sm text-ink-muted">
+                      Access active —{" "}
+                      <a href={links.vipEliteInterest} className="text-gold underline">
+                        message us
+                      </a>{" "}
+                      for your invite link.
+                    </p>
+                  )
+                ) : (
+                  <a
+                    href={links.vipEliteInterest}
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-gold/50 bg-gold/10 px-8 font-heading text-sm normal-case tracking-normal text-gold shadow-[0_0_20px_-10px_rgba(201,160,106,0.6)] transition-all hover:bg-gold/20 hover:shadow-[0_0_28px_-8px_rgba(201,160,106,0.8)]"
+                  >
+                    Request Access
+                  </a>
+                )
+              }
+            />
+          )}
+
+          {selectedTopic === "indicator" && (
+            <TopicCard
+              icon="indicator"
+              badge="Invite-Only"
+              title="Precision Sniper Indicator"
+              description="Our invite-only TradingView indicator, built around the high-to-low method taught across Precision HQ."
+              included={[
+                "Invite-only TradingView script",
+                "Built around our high-to-low method",
+                "Works on Gold, EURUSD & GBPUSD",
+              ]}
+              status={checkingAccess ? undefined : hasIndicator ? "active" : "inactive"}
+              cta={
+                hasIndicator ? (
+                  <p className="text-center font-body text-sm text-ink-muted">
+                    Access active — find it on TradingView under Invite-Only
+                    Scripts. Wrong username at checkout?{" "}
+                    <a href={links.indicatorAccessHelp} className="text-gold underline">
+                      Message support
+                    </a>
+                    .
+                  </p>
+                ) : (
+                  <a
+                    href={links.indicatorCheckout}
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-full btn-gold-glow px-8 font-heading text-sm normal-case tracking-normal text-background transition-shadow"
+                  >
+                    Get Access — {indicatorPrice}
+                  </a>
+                )
+              }
+            />
+          )}
+
+          {selectedTopic === "course" && (
+            <TopicCard
+              icon="course"
+              badge="Self-Paced"
+              title="Trading Course"
+              description="Step-by-step lessons on our strategy, for members who want to learn the method in their own time."
+              included={[
+                "Step-by-step strategy lessons",
+                "Learn at your own pace",
+                "Coming soon",
+              ]}
+              status="coming-soon"
+              cta={
+                <p className="text-center font-body text-sm text-ink-faint">
+                  Coming soon.
                 </p>
-              )
-            ) : (
-              <a
-                href={links.vipEliteInterest}
-                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full border border-gold/50 bg-gold/10 px-5 font-heading text-xs normal-case tracking-normal text-gold shadow-[0_0_20px_-10px_rgba(201,160,106,0.6)] transition-all hover:bg-gold/20 hover:shadow-[0_0_28px_-8px_rgba(201,160,106,0.8)]"
-              >
-                Request Access
-              </a>
-            )}
-          </Tile>
-
-          <Tile
-            id="indicator"
-            title="Precision Sniper Indicator"
-            description="Invite-only TradingView indicator."
-            active={hasIndicator}
-            loading={checkingAccess}
-          >
-            {hasIndicator ? (
-              <p className="font-body text-sm text-ink-muted">
-                Access active — find it on TradingView under Invite-Only
-                Scripts. Wrong username at checkout?{" "}
-                <a href={links.indicatorAccessHelp} className="text-gold underline">
-                  Message support
-                </a>
-                .
-              </p>
-            ) : (
-              <a
-                href={links.indicatorCheckout}
-                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
-              >
-                Get Access — {indicatorPrice}
-              </a>
-            )}
-          </Tile>
-
-          <Tile
-            id="course"
-            title="Trading Course"
-            description="Step-by-step lessons on our strategy."
-            comingSoon
-          >
-            <p className="font-body text-sm text-ink-faint">
-              Coming soon.
-            </p>
-          </Tile>
-
-          <Tile
-            title="Trading Journal"
-            description="Log trades, track stats, review your week."
-            active={hasJournal}
-            loading={checkingAccess}
-          >
-            {hasJournal ? (
-              <a
-                href="/journal"
-                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
-              >
-                Open Journal
-              </a>
-            ) : (
-              <p className="font-body text-sm text-ink-muted">
-                Not unlocked yet —{" "}
-                <a href={links.needHelpSetup} className="text-gold underline">
-                  message us
-                </a>{" "}
-                if you think you should have access.
-              </p>
-            )}
-          </Tile>
-          </div>
+              }
+            />
+          )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function Tile({
-  id,
-  title,
-  description,
-  active,
-  comingSoon,
-  loading,
-  children,
-}: {
-  id?: string;
-  title: string;
-  description: string;
-  active?: boolean;
-  comingSoon?: boolean;
-  loading?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      id={id}
-      className={`scroll-mt-6 rounded-lg border border-border bg-surface p-5 ${comingSoon ? "opacity-60" : ""}`}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="font-heading text-sm normal-case tracking-normal text-ink">
-          {title}
-        </h2>
-        {!loading && !comingSoon && (
-          <span
-            className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wide ${
-              active
-                ? "bg-emerald-400/10 text-emerald-400"
-                : "bg-ink-faint/10 text-ink-faint"
-            }`}
-          >
-            {active ? "Active" : "Not Active"}
-          </span>
-        )}
-      </div>
-      <p className="mt-1.5 font-body text-xs text-ink-faint">{description}</p>
-      <div className="mt-3">{loading ? null : children}</div>
     </div>
   );
 }

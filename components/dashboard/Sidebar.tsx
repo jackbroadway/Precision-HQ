@@ -1,44 +1,74 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { links } from "@/lib/config";
 import { signOut } from "@/lib/supabase/auth";
 
-type NavItem = {
+export type TopicKey =
+  | "overview"
+  | "freeChannel"
+  | "mentorship"
+  | "vip"
+  | "indicator"
+  | "course";
+
+type TopicNavItem = {
+  kind: "topic";
+  key: TopicKey;
   label: string;
-  href: string;
   icon: keyof typeof ICONS;
-  external?: boolean;
   unlocked?: boolean;
   comingSoon?: boolean;
 };
 
+type LinkNavItem = {
+  kind: "link";
+  href: string;
+  label: string;
+  icon: keyof typeof ICONS;
+  unlocked?: boolean;
+  matchPrefix?: string;
+};
+
+type NavItem = TopicNavItem | LinkNavItem;
+
 export function Sidebar({
+  selectedTopic,
+  onSelectTopic,
   hasIndicator,
   hasVip,
   hasJournal,
   isAdmin,
 }: {
+  selectedTopic: TopicKey;
+  onSelectTopic: (topic: TopicKey) => void;
   hasIndicator: boolean;
   hasVip: boolean;
   hasJournal: boolean;
   isAdmin: boolean;
 }) {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
   const membership: NavItem[] = [
-    { label: "Free Channel", href: links.joinFree, icon: "channel", external: true, unlocked: true },
-    { label: "1-to-1 Mentorship", href: "/apply", icon: "mentorship", unlocked: true },
-    { label: "VIP Access", href: "/dashboard#vip", icon: "vip", unlocked: hasVip },
-    { label: "Precision Sniper", href: "/dashboard#indicator", icon: "indicator", unlocked: hasIndicator },
-    { label: "Trading Course", href: "/dashboard#course", icon: "course", comingSoon: true },
+    { kind: "topic", key: "freeChannel", label: "Free Channel", icon: "channel", unlocked: true },
+    { kind: "topic", key: "mentorship", label: "1-to-1 Mentorship", icon: "mentorship", unlocked: true },
+    { kind: "topic", key: "vip", label: "VIP Access", icon: "vip", unlocked: hasVip },
+    { kind: "topic", key: "indicator", label: "Precision Sniper", icon: "indicator", unlocked: hasIndicator },
+    { kind: "topic", key: "course", label: "Trading Course", icon: "course", comingSoon: true },
   ];
 
-  return (
-    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-surface md:flex">
-      <div className="flex items-center px-5 pt-6">
+  const select = (topic: TopicKey) => {
+    onSelectTopic(topic);
+    setOpen(false);
+  };
+
+  const body = (
+    <>
+      <div className="flex items-center justify-between px-5 pt-6 md:justify-start">
         <Image
           src="/brand/logo.png"
           alt="Precision HQ"
@@ -46,35 +76,67 @@ export function Sidebar({
           height={251}
           className="h-7 w-auto"
         />
+        <button
+          onClick={() => setOpen(false)}
+          className="text-ink-faint md:hidden"
+          aria-label="Close menu"
+        >
+          <Icon name="close" className="h-5 w-5" />
+        </button>
       </div>
 
       <nav className="mt-8 flex-1 space-y-6 overflow-y-auto px-3 pb-6">
         <NavSection label="Dashboard">
-          <NavLink
-            item={{ label: "Dashboard", href: "/dashboard", icon: "dashboard", unlocked: true }}
-            active={pathname === "/dashboard"}
-          />
+          <button
+            onClick={() => select("overview")}
+            className={navItemClass(selectedTopic === "overview")}
+          >
+            <Icon name="dashboard" />
+            <span className="flex-1 truncate text-left">Client Dashboard</span>
+          </button>
         </NavSection>
 
         <NavSection label="Membership">
-          {membership.map((item) => (
-            <NavLink key={item.label} item={item} active={false} />
-          ))}
+          {membership.map((item) => {
+            if (item.kind !== "topic") return null;
+            const locked = item.comingSoon || item.unlocked === false;
+            return (
+              <button
+                key={item.key}
+                onClick={() => !item.comingSoon && select(item.key)}
+                disabled={item.comingSoon}
+                className={navItemClass(selectedTopic === item.key, locked)}
+              >
+                <Icon name={item.icon} />
+                <span className="flex-1 truncate text-left">{item.label}</span>
+                {locked && <Icon name="lock" className="h-3.5 w-3.5 shrink-0" />}
+              </button>
+            );
+          })}
         </NavSection>
 
         <NavSection label="Tools">
-          <NavLink
-            item={{ label: "Trading Journal", href: "/journal", icon: "journal", unlocked: hasJournal }}
-            active={pathname?.startsWith("/journal") ?? false}
-          />
+          <Link
+            href="/journal"
+            onClick={() => setOpen(false)}
+            className={navItemClass(pathname?.startsWith("/journal") ?? false, !hasJournal)}
+          >
+            <Icon name="journal" />
+            <span className="flex-1 truncate">Trading Journal</span>
+            {!hasJournal && <Icon name="lock" className="h-3.5 w-3.5 shrink-0" />}
+          </Link>
         </NavSection>
 
         {isAdmin && (
           <NavSection label="Admin">
-            <NavLink
-              item={{ label: "Admin Dashboard", href: "/admin/stats", icon: "admin", unlocked: true }}
-              active={pathname?.startsWith("/admin") ?? false}
-            />
+            <Link
+              href="/admin/stats"
+              onClick={() => setOpen(false)}
+              className={navItemClass(pathname?.startsWith("/admin") ?? false)}
+            >
+              <Icon name="admin" />
+              <span className="flex-1 truncate">Admin Dashboard</span>
+            </Link>
           </NavSection>
         )}
       </nav>
@@ -108,8 +170,61 @@ export function Sidebar({
           Sign Out
         </button>
       </div>
-    </aside>
+    </>
   );
+
+  return (
+    <>
+      <header className="fixed inset-x-0 top-0 z-30 flex min-h-[56px] items-center justify-between border-b border-border bg-background/95 px-5 backdrop-blur-md md:hidden">
+        <button
+          onClick={() => setOpen(true)}
+          className="flex items-center gap-2 text-ink-muted"
+          aria-label="Open menu"
+        >
+          <Icon name="menu" className="h-5 w-5" />
+        </button>
+        <Image
+          src="/brand/logo.png"
+          alt="Precision HQ"
+          width={1013}
+          height={251}
+          className="h-6 w-auto"
+        />
+        <button
+          onClick={() => signOut()}
+          className="font-mono text-[10px] uppercase tracking-wide text-ink-faint transition-colors hover:text-gold"
+        >
+          Sign Out
+        </button>
+      </header>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 md:hidden"
+          onClick={() => setOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-surface transition-transform duration-200 md:sticky md:top-0 md:z-auto md:h-screen md:w-60 md:translate-x-0 ${
+          open ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {body}
+      </aside>
+    </>
+  );
+}
+
+function navItemClass(active: boolean, locked = false) {
+  return `flex items-center gap-2.5 rounded-lg px-3 py-2 font-body text-sm transition-colors ${
+    active
+      ? "border-l-2 border-gold bg-gold/10 pl-[10px] text-gold"
+      : locked
+        ? "cursor-default text-ink-faint"
+        : "text-ink-muted hover:bg-surface-raised hover:text-ink"
+  }`;
 }
 
 function NavSection({ label, children }: { label: string; children: React.ReactNode }) {
@@ -120,49 +235,6 @@ function NavSection({ label, children }: { label: string; children: React.ReactN
       </p>
       <div className="mt-2 space-y-0.5">{children}</div>
     </div>
-  );
-}
-
-function NavLink({ item, active }: { item: NavItem; active: boolean }) {
-  const locked = item.comingSoon || item.unlocked === false;
-
-  const content = (
-    <>
-      <Icon name={item.icon} />
-      <span className="flex-1 truncate">{item.label}</span>
-      {locked && <Icon name="lock" className="h-3.5 w-3.5 shrink-0" />}
-    </>
-  );
-
-  const className = `flex items-center gap-2.5 rounded-lg px-3 py-2 font-body text-sm transition-colors ${
-    active
-      ? "border-l-2 border-gold bg-gold/10 pl-[10px] text-gold"
-      : locked
-        ? "text-ink-faint"
-        : "text-ink-muted hover:bg-surface-raised hover:text-ink"
-  }`;
-
-  if (item.comingSoon) {
-    return <div className={`${className} cursor-default opacity-60`}>{content}</div>;
-  }
-
-  if (item.external) {
-    return (
-      <a
-        href={item.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-      >
-        {content}
-      </a>
-    );
-  }
-
-  return (
-    <Link href={item.href} className={className}>
-      {content}
-    </Link>
   );
 }
 
@@ -182,6 +254,8 @@ const ICONS = {
   ),
   admin: <path d="M12 2 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-4Z" />,
   lock: <path d="M5 11V7a7 7 0 0 1 14 0v4 M5 11h14v10H5V11Z" />,
+  menu: <path d="M3 12h18 M3 6h18 M3 18h18" />,
+  close: <path d="M18 6 6 18 M6 6l12 12" />,
   instagram: (
     <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M17.5 6.5h.01" />
   ),
