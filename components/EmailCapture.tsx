@@ -120,7 +120,7 @@ export function EmailCapture() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Enter your email here"
+          placeholder="Your email"
           className="min-h-[40px] w-full min-w-0 flex-1 bg-transparent font-body text-sm text-ink placeholder:text-ink-faint focus:outline-none"
         />
         <button
