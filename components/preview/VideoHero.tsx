@@ -96,7 +96,7 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
 
             <h1 className="mt-4 max-w-4xl text-h1 font-semibold normal-case tracking-normal text-ink">
               Master Forex &amp; Gold Trading{" "}
-              <span className="text-gold-underline text-gold">With Expert Mentorship</span>
+              <span className="text-gold-underline text-gold-fade">With Expert Mentorship</span>
             </h1>
 
             <p className="mt-3 max-w-md font-body text-base font-normal normal-case text-ink-muted sm:text-lg">

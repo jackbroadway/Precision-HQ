@@ -90,6 +90,16 @@
     border-radius: 999px;
   }
 
+  /* Gold fading into white, left to right — matches the reference
+     headline, where "With Expert" starts gold and "Mentorship" ends
+     white rather than staying a single solid colour. */
+  .text-gold-fade {
+    background: linear-gradient(90deg, #c9a06a 0%, #dec08a 35%, #f3f1e8 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
   .noise-overlay {
     position: absolute;
     inset: 0;
