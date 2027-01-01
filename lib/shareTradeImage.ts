@@ -27,10 +27,7 @@ export async function captureAndShare(
     navigator.canShare({ files: [file] })
   ) {
     try {
-      await withTimeout(
-        navigator.share({ files: [file], title: "My Trade — Precision HQ" }),
-        10000,
-      );
+      await withTimeout(navigator.share({ files: [file] }), 10000);
     } catch (err) {
       // A stuck share sheet (timeout) or a user-cancelled share both land
       // here - neither is a real failure worth surfacing.
