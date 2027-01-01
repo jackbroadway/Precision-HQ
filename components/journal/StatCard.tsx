@@ -55,7 +55,7 @@ export function StatCard({
                 <p className="font-mono text-[10px] uppercase tracking-wide text-ink-faint">
                   Avg {label}
                 </p>
-                <p className="mt-1 font-heading text-xl text-ink sm:text-2xl">
+                <p className="mt-1 whitespace-nowrap font-heading text-xl text-ink sm:text-2xl">
                   {row ? formatAmount(row.avgResult, row.unit) : "—"}
                 </p>
                 {mixed && row && (
@@ -69,7 +69,7 @@ export function StatCard({
                   Total {label}
                 </p>
                 <p
-                  className={`mt-1 font-heading text-xl sm:text-2xl ${
+                  className={`mt-1 whitespace-nowrap font-heading text-xl sm:text-2xl ${
                     !row || row.totalResult >= 0 ? "text-gold" : "text-danger"
                   }`}
                 >
