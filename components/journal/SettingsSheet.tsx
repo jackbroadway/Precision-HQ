@@ -36,7 +36,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end bg-black/60 sm:items-center sm:justify-center">
-      <div className="w-full rounded-t-lg border border-border bg-surface p-6 sm:max-w-sm sm:rounded-lg">
+      <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-lg border border-border bg-surface p-6 sm:max-w-sm sm:rounded-lg">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-lg uppercase tracking-wide text-ink">
             Settings
@@ -90,10 +90,12 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             </button>
           ) : (
             <div>
-              <p className="font-body text-sm text-ink-muted">
-                This permanently deletes your account, every trade, and
-                every screenshot you&rsquo;ve logged. This can&rsquo;t be
-                undone.
+              <p className="font-heading text-sm text-ink">
+                Are you sure you want to delete your account?
+              </p>
+              <p className="mt-1.5 font-body text-sm text-ink-muted">
+                You&rsquo;ll lose every trade and screenshot you&rsquo;ve
+                logged, permanently. This can&rsquo;t be undone.
               </p>
               <div className="mt-4 flex gap-3">
                 <button
