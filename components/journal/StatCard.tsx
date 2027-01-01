@@ -1,9 +1,11 @@
 import { Fragment } from "react";
+import { CURRENCIES, isCurrencyUnit } from "@/lib/supabase/types";
 import type { GroupStats, UnitStats } from "@/lib/supabase/stats";
 
 function formatAmount(value: number, unit: UnitStats["unit"], showPlus = false) {
   const sign = value < 0 ? "-" : showPlus && value > 0 ? "+" : "";
-  return `${sign}${unit === "currency" ? "$" : ""}${Math.abs(value).toFixed(2)}`;
+  const symbol = isCurrencyUnit(unit) ? CURRENCIES[unit] : "";
+  return `${sign}${symbol}${Math.abs(value).toFixed(2)}`;
 }
 
 export function StatCard({
@@ -45,7 +47,7 @@ export function StatCard({
           </p>
         </div>
         {rows.map((row, i) => {
-          const label = row?.unit === "currency" ? "Profit" : "R";
+          const label = row && isCurrencyUnit(row.unit) ? "Profit" : "R";
           return (
             <Fragment key={row?.unit ?? "empty"}>
               {i > 0 && <div aria-hidden="true" />}

@@ -170,7 +170,8 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
             <UnitToggle
               options={[
                 { value: "percent", label: "%" },
-                { value: "currency", label: "$" },
+                { value: "gbp", label: "£" },
+                { value: "usd", label: "$" },
               ]}
               value={riskUnit}
               onChange={(v) => setRiskUnit(v as RiskUnit)}
@@ -194,7 +195,8 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
             <UnitToggle
               options={[
                 { value: "r", label: "R" },
-                { value: "currency", label: "$" },
+                { value: "gbp", label: "£" },
+                { value: "usd", label: "$" },
               ]}
               value={resultUnit}
               onChange={(v) => setResultUnit(v as ResultUnit)}

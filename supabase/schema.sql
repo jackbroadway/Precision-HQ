@@ -385,3 +385,24 @@ alter table public.trades add column if not exists risk_unit text
   not null default 'percent' check (risk_unit in ('percent', 'currency'));
 alter table public.trades add column if not exists result_unit text
   not null default 'r' check (result_unit in ('r', 'currency'));
+
+-- ---------------------------------------------------------------------
+-- 11. Split the single "currency" unit into usd/gbp (NEW — run just
+-- this section, after section 10).
+--
+-- Jack trades in GBP, so £ is the primary currency option now, with $
+-- kept as a second choice. Any row already logged as the generic
+-- 'currency' (from before this existed) defaults to 'usd' — the only
+-- currency that existed until now — since there's no way to recover
+-- which one was actually meant.
+-- ---------------------------------------------------------------------
+update public.trades set risk_unit = 'usd' where risk_unit = 'currency';
+update public.trades set result_unit = 'usd' where result_unit = 'currency';
+
+alter table public.trades drop constraint if exists trades_risk_unit_check;
+alter table public.trades add constraint trades_risk_unit_check
+  check (risk_unit in ('percent', 'usd', 'gbp'));
+
+alter table public.trades drop constraint if exists trades_result_unit_check;
+alter table public.trades add constraint trades_result_unit_check
+  check (result_unit in ('r', 'usd', 'gbp'));

@@ -19,8 +19,14 @@ export const EMOTIONS = [
 export type Direction = "Long" | "Short";
 export type Session = (typeof SESSIONS)[number];
 export type Emotion = (typeof EMOTIONS)[number];
-export type RiskUnit = "percent" | "currency";
-export type ResultUnit = "r" | "currency";
+export const CURRENCIES = { usd: "$", gbp: "£" } as const;
+export type Currency = keyof typeof CURRENCIES;
+export type RiskUnit = "percent" | Currency;
+export type ResultUnit = "r" | Currency;
+
+export function isCurrencyUnit(unit: string): unit is Currency {
+  return unit in CURRENCIES;
+}
 
 export type Trade = {
   id: string;

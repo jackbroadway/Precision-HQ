@@ -16,7 +16,7 @@ export type GroupStats = {
   results: UnitStats[];
 };
 
-const UNITS: ResultUnit[] = ["r", "currency"];
+const UNITS: ResultUnit[] = ["r", "gbp", "usd"];
 
 export function computeGroupStats(trades: Trade[]): GroupStats {
   const count = trades.length;
