@@ -2,8 +2,12 @@ import Image from "next/image";
 import { PillNavbar } from "./PillNavbar";
 import { HeroProofStrip } from "../HeroProofStrip";
 import { EmailCapture } from "../EmailCapture";
-import { VSL } from "../VSL";
 import { links, media } from "@/lib/config";
+
+// The VSL used to sit right here, between the email capture and the
+// mentorship CTA. Pulled out per Jack's request (not deleted — ../VSL.tsx
+// is untouched) for a later funnel: VSL after the email capture, not
+// before it.
 
 type VideoHeroProps = {
   /**
@@ -93,10 +97,6 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
             <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-gold-dim/40 bg-gold/5 px-4 py-1.5 font-mono text-xs uppercase tracking-wide text-gold">
               Trusted By 200+ Active Traders
             </span>
-
-            <div className="mt-6 w-full px-2 sm:mt-8">
-              <VSL />
-            </div>
 
             <div className="mt-4 flex flex-col items-center gap-2 sm:mt-8">
               <span className="font-mono text-xs text-ink-faint">Want more?</span>
