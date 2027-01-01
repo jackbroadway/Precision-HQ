@@ -1,3 +1,5 @@
+import { colors } from "@/lib/tokens";
+
 const TICK_COUNT = 40;
 const ARC_START = Math.PI;
 const ARC_END = Math.PI * 2;
@@ -15,7 +17,7 @@ type GaugeProps = {
 
 export function Gauge({
   value,
-  color = "#C9A84C",
+  color = colors.gold,
   showLabels = false,
   min,
   max,

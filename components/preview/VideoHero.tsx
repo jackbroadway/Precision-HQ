@@ -130,7 +130,7 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
               <span className="font-mono text-xs text-ink-faint">Want more?</span>
               <a
                 href={links.mentorshipApplication}
-                className="rounded-full border border-gold/50 bg-gold/10 px-5 py-2 font-mono text-xs uppercase tracking-wide text-gold shadow-[0_0_30px_-6px_rgba(201,168,76,0.65)] transition-shadow hover:shadow-[0_0_40px_-4px_rgba(201,168,76,0.85)]"
+                className="rounded-full border border-gold/50 bg-gold/10 px-5 py-2 font-mono text-xs uppercase tracking-wide text-gold shadow-[0_0_30px_-6px_rgba(212,163,115,0.65)] transition-shadow hover:shadow-[0_0_40px_-4px_rgba(212,163,115,0.85)]"
               >
                 Apply For 1:1 Coaching
               </a>

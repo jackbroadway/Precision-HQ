@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Montserrat, Inter, IBM_Plex_Mono } from "next/font/google";
+import { Inter, IBM_Plex_Mono } from "next/font/google";
 import { links } from "@/lib/config";
 import "./globals.css";
 
-const montserrat = Montserrat({
+// Headings and body both use Inter now (a clean, plain sans — no more
+// condensed display face) — two separate font instances so Tailwind's
+// font-heading / font-body classes can pick different weights of the
+// same family via their own CSS variables.
+const interHeading = Inter({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
   variable: "--font-heading",
@@ -67,7 +71,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${inter.variable} ${ibmPlexMono.variable}`}
+      className={`${interHeading.variable} ${inter.variable} ${ibmPlexMono.variable}`}
     >
       <body>
         <script
