@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { TradeForm } from "./TradeForm";
 import { TradeThumbnail } from "./TradeThumbnail";
@@ -24,7 +24,27 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
   const [error, setError] = useState("");
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
+  const [shareScreenshotUrl, setShareScreenshotUrl] = useState<string | null>(null);
+  const [screenshotLoading, setScreenshotLoading] = useState(
+    Boolean(trade.screenshot_path),
+  );
   const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!trade.screenshot_path) return;
+    let cancelled = false;
+    supabase.storage
+      .from("trade-screenshots")
+      .createSignedUrl(trade.screenshot_path, 60 * 10)
+      .then(({ data }) => {
+        if (cancelled) return;
+        if (data) setShareScreenshotUrl(data.signedUrl);
+        setScreenshotLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [trade.screenshot_path]);
 
   async function handleShare() {
     if (!cardRef.current) return;
@@ -147,11 +167,15 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
 
             <button
               type="button"
-              disabled={sharing}
+              disabled={sharing || screenshotLoading}
               onClick={handleShare}
               className="min-h-[44px] w-full rounded-full btn-gold-glow font-heading text-xs uppercase tracking-wide text-background transition-shadow disabled:opacity-60"
             >
-              {sharing ? "Preparing Image..." : "Share Trade"}
+              {sharing
+                ? "Preparing Image..."
+                : screenshotLoading
+                  ? "Loading Screenshot..."
+                  : "Share Trade"}
             </button>
             {shareMessage && (
               <p className="font-body text-sm text-ink-muted">{shareMessage}</p>
@@ -167,7 +191,11 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
               }}
               aria-hidden="true"
             >
-              <ShareTradeCard trade={trade} ref={cardRef} />
+              <ShareTradeCard
+                trade={trade}
+                screenshotUrl={shareScreenshotUrl}
+                ref={cardRef}
+              />
             </div>
 
             <div className="flex gap-3 pt-2">

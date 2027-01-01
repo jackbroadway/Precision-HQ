@@ -2,8 +2,13 @@ import { forwardRef } from "react";
 import { formatRisk, formatResult } from "@/lib/supabase/format";
 import type { Trade } from "@/lib/supabase/types";
 
-export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
-  function ShareTradeCard({ trade }, ref) {
+type Props = {
+  trade: Trade;
+  screenshotUrl?: string | null;
+};
+
+export const ShareTradeCard = forwardRef<HTMLDivElement, Props>(
+  function ShareTradeCard({ trade, screenshotUrl }, ref) {
     const isWin = trade.result_value > 0;
     const isFlat = trade.result_value === 0;
     const resultColor = isFlat
@@ -11,19 +16,21 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
       : isWin
         ? "#3FAE6B"
         : "#D6584F";
+    const hasScreenshot = Boolean(screenshotUrl);
 
     return (
       <div
         ref={ref}
         style={{
-          width: 810,
-          height: 1013,
-          background: "linear-gradient(180deg, #0A0800 0%, #140F06 100%)",
+          width: 900,
+          height: 900,
+          background:
+            "radial-gradient(ellipse 1000px 900px at 85% -10%, rgba(201,160,106,0.25) 0%, rgba(10,8,0,0) 60%), linear-gradient(160deg, #0A0800 0%, #17110a 100%)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          padding: 60,
+          padding: 48,
           fontFamily: "var(--font-body, sans-serif)",
         }}
       >
@@ -32,14 +39,14 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
           alt="Precision HQ"
           width={360}
           height={89}
-          style={{ width: 225, height: "auto" }}
+          style={{ width: 180, height: "auto" }}
         />
 
         <div
           style={{
-            marginTop: 48,
+            marginTop: 28,
             fontFamily: "var(--font-heading, sans-serif)",
-            fontSize: 42,
+            fontSize: 34,
             letterSpacing: 2,
             textTransform: "uppercase",
             color: "#F2EDE3",
@@ -50,9 +57,9 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
         </div>
         <div
           style={{
-            marginTop: 9,
+            marginTop: 6,
             fontFamily: "var(--font-mono, monospace)",
-            fontSize: 20,
+            fontSize: 16,
             letterSpacing: 3,
             textTransform: "uppercase",
             color: trade.direction === "Long" ? "#3FAE6B" : "#D6584F",
@@ -61,11 +68,27 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
           {trade.direction} &middot; {trade.session}
         </div>
 
+        {hasScreenshot && (
+          <img
+            src={screenshotUrl ?? undefined}
+            alt=""
+            crossOrigin="anonymous"
+            style={{
+              marginTop: 24,
+              width: 700,
+              height: 320,
+              borderRadius: 12,
+              border: "1px solid rgba(201,160,106,0.35)",
+              objectFit: "cover",
+            }}
+          />
+        )}
+
         <div
           style={{
-            marginTop: 54,
+            marginTop: hasScreenshot ? 24 : 36,
             fontFamily: "var(--font-heading, sans-serif)",
-            fontSize: 105,
+            fontSize: hasScreenshot ? 64 : 88,
             fontWeight: 700,
             color: resultColor,
             lineHeight: 1,
@@ -75,9 +98,9 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
         </div>
         <div
           style={{
-            marginTop: 12,
+            marginTop: 8,
             fontFamily: "var(--font-mono, monospace)",
-            fontSize: 17,
+            fontSize: 14,
             letterSpacing: 2,
             textTransform: "uppercase",
             color: "#8A8070",
@@ -86,16 +109,16 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
           Risked {formatRisk(trade)}
         </div>
 
-        {trade.setup_tag && (
+        {!hasScreenshot && trade.setup_tag && (
           <div
             style={{
-              marginTop: 36,
-              padding: "9px 21px",
+              marginTop: 24,
+              padding: "8px 18px",
               borderRadius: 999,
               border: "1px solid rgba(201,160,106,0.4)",
               background: "rgba(201,160,106,0.08)",
               fontFamily: "var(--font-mono, monospace)",
-              fontSize: 15,
+              fontSize: 13,
               letterSpacing: 1.5,
               textTransform: "uppercase",
               color: "#C9A06A",
@@ -107,9 +130,9 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
 
         <div
           style={{
-            marginTop: 72,
+            marginTop: hasScreenshot ? 20 : 32,
             fontFamily: "var(--font-mono, monospace)",
-            fontSize: 15,
+            fontSize: 13,
             letterSpacing: 2,
             textTransform: "uppercase",
             color: "#5C5648",
