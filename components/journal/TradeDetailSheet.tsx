@@ -36,10 +36,29 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
     supabase.storage
       .from("trade-screenshots")
       .createSignedUrl(trade.screenshot_path, 60 * 10)
-      .then(({ data }) => {
-        if (cancelled) return;
-        if (data) setShareScreenshotUrl(data.signedUrl);
-        setScreenshotLoading(false);
+      .then(async ({ data }) => {
+        if (cancelled || !data) return;
+        try {
+          // Fetch + inline as a data URL ourselves, rather than handing
+          // html-to-image the remote URL: its own cross-origin fetch of
+          // the signed URL was failing silently, leaving the exported
+          // image blank where the screenshot should be.
+          const res = await fetch(data.signedUrl);
+          const blob = await res.blob();
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(blob);
+          });
+          if (!cancelled) setShareScreenshotUrl(dataUrl);
+        } catch {
+          // Couldn't load it for embedding - share without it instead
+          // of leaving a blank gap on the card.
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setScreenshotLoading(false);
       });
     return () => {
       cancelled = true;

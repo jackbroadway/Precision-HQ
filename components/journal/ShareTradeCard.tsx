@@ -72,7 +72,6 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, Props>(
           <img
             src={screenshotUrl ?? undefined}
             alt=""
-            crossOrigin="anonymous"
             style={{
               marginTop: 24,
               width: 700,
