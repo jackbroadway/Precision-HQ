@@ -31,8 +31,8 @@ export function Sidebar({
   const membership: NavItem[] = [
     { label: "Free Channel", href: links.joinFree, icon: "channel", external: true, unlocked: true },
     { label: "1-to-1 Mentorship", href: "/apply", icon: "mentorship", unlocked: true },
-    { label: "Precision Sniper", href: "/dashboard#indicator", icon: "indicator", unlocked: hasIndicator },
     { label: "VIP Access", href: "/dashboard#vip", icon: "vip", unlocked: hasVip },
+    { label: "Precision Sniper", href: "/dashboard#indicator", icon: "indicator", unlocked: hasIndicator },
     { label: "Trading Course", href: "/dashboard#course", icon: "course", comingSoon: true },
   ];
 

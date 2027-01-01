@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useSession } from "@/lib/supabase/useSession";
 import { LoginScreen } from "@/components/journal/LoginScreen";
 import { Sidebar } from "@/components/dashboard/Sidebar";
+import { MentorshipCard } from "@/components/dashboard/MentorshipCard";
 import { getMyEntitlements } from "@/lib/supabase/entitlements";
 import { signOut } from "@/lib/supabase/auth";
 import { links, indicatorPrice } from "@/lib/config";
@@ -95,44 +96,7 @@ export default function DashboardPage() {
             </a>
           </Tile>
 
-          <Tile
-            title="1:1 Mentorship"
-            description="Apply for the private two month mentorship."
-            active
-          >
-            <a
-              href="/apply"
-              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
-            >
-              View &amp; Apply
-            </a>
-          </Tile>
-
-          <Tile
-            id="indicator"
-            title="Precision Sniper Indicator"
-            description="Invite-only TradingView indicator."
-            active={hasIndicator}
-            loading={checkingAccess}
-          >
-            {hasIndicator ? (
-              <p className="font-body text-sm text-ink-muted">
-                Access active — find it on TradingView under Invite-Only
-                Scripts. Wrong username at checkout?{" "}
-                <a href={links.indicatorAccessHelp} className="text-gold underline">
-                  Message support
-                </a>
-                .
-              </p>
-            ) : (
-              <a
-                href={links.indicatorCheckout}
-                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
-              >
-                Get Access — {indicatorPrice}
-              </a>
-            )}
-          </Tile>
+          <MentorshipCard />
 
           <Tile
             id="vip"
@@ -164,6 +128,32 @@ export default function DashboardPage() {
                 className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full border border-gold/50 bg-gold/10 px-5 font-heading text-xs normal-case tracking-normal text-gold shadow-[0_0_20px_-10px_rgba(201,160,106,0.6)] transition-all hover:bg-gold/20 hover:shadow-[0_0_28px_-8px_rgba(201,160,106,0.8)]"
               >
                 Request Access
+              </a>
+            )}
+          </Tile>
+
+          <Tile
+            id="indicator"
+            title="Precision Sniper Indicator"
+            description="Invite-only TradingView indicator."
+            active={hasIndicator}
+            loading={checkingAccess}
+          >
+            {hasIndicator ? (
+              <p className="font-body text-sm text-ink-muted">
+                Access active — find it on TradingView under Invite-Only
+                Scripts. Wrong username at checkout?{" "}
+                <a href={links.indicatorAccessHelp} className="text-gold underline">
+                  Message support
+                </a>
+                .
+              </p>
+            ) : (
+              <a
+                href={links.indicatorCheckout}
+                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
+              >
+                Get Access — {indicatorPrice}
               </a>
             )}
           </Tile>
