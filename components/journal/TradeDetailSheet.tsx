@@ -7,6 +7,7 @@ import { TradeThumbnail } from "./TradeThumbnail";
 import { ShareTradeCard } from "./ShareTradeCard";
 import { formatRisk, formatResult } from "@/lib/supabase/format";
 import { captureAndShare } from "@/lib/shareTradeImage";
+import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 import type { Trade } from "@/lib/supabase/types";
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
+  useBodyScrollLock();
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [busy, setBusy] = useState(false);

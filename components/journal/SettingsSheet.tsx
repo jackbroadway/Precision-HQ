@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { signOut } from "@/lib/supabase/auth";
 import { exportTrades, deleteAccount } from "@/lib/supabase/account";
+import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
+  useBodyScrollLock();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
