@@ -126,12 +126,11 @@ export const media = {
 
 /**
  * GoatCounter site code (the subdomain before ".goatcounter.com"). Not
- * secret - it's published in the tracking script tag anyway. Sign up for
- * a free account at goatcounter.com, set this to whatever code they
- * assign the site, then add a GOATCOUNTER_API_TOKEN Netlify env var
- * (created in the GoatCounter dashboard under Settings -> API, with the
- * "Read statistics" permission) so the admin Traffic box can read it back.
+ * secret - it's published in the tracking script tag anyway. The admin
+ * Traffic box also needs GOATCOUNTER_API_TOKEN and GOATCOUNTER_SITE_CODE
+ * set as Netlify env vars (the token is secret, so it only lives there,
+ * never in this file) - see netlify/functions/admin-stats.js.
  */
 export const analytics = {
-  goatcounterCode: "",
+  goatcounterCode: "precisionhqtrading",
 } as const;
