@@ -75,7 +75,7 @@ export function LoginScreen() {
               {busy ? "Sending..." : "Send Me A Code"}
             </button>
             <p className="mt-4 text-center font-body text-xs text-ink-faint">
-              Only approved member emails can sign in.
+              No password needed — we&apos;ll email you a one-time code.
             </p>
           </form>
         ) : (
