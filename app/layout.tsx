@@ -85,7 +85,7 @@ export default function RootLayout({
         {children}
         <Script
           async
-          src="https://plausible.io/js/pa-IxRVjlVPafBtZl75Ba9yu.js"
+          src="https://plausible.io/js/pa-Gihx6RhuQD_XfMnNAEe1M.js"
           strategy="afterInteractive"
         />
         <Script id="plausible-queue" strategy="beforeInteractive">
