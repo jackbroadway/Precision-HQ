@@ -44,6 +44,13 @@ export const links = {
   indicatorCheckout: "https://buy.stripe.com/aFa28k3EJg74dnj2632cg3o",
   instagram: "https://instagram.com/precisionhq_",
   tiktok: "https://tiktok.com/@precisionhq_",
+  /**
+   * Private VIP Telegram/Discord invite link, shown to members on
+   * /dashboard once their VIP entitlement is granted. Leave empty until
+   * a real invite link exists — the VIP tile falls back to the existing
+   * Telegram DM enquiry flow instead of linking to nothing.
+   */
+  vipPrivateChannel: "",
 } as const;
 
 export const indicatorPrice = "£19.99";

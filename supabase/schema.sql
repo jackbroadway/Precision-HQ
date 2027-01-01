@@ -150,3 +150,29 @@ $$;
 
 revoke execute on function public.check_allowed_email from public, anon, authenticated;
 grant execute on function public.check_allowed_email to supabase_auth_admin;
+
+-- ---------------------------------------------------------------------
+-- 6. Entitlements (NEW — run just this section, everything above this
+-- already ran). Tracks who has indicator / VIP access. Matched by email,
+-- not user_id, because a purchase can happen before someone ever signs
+-- up for the members dashboard. Indicator rows are inserted automatically
+-- by netlify/functions/stripe-webhook.js; VIP rows (no Stripe product for
+-- VIP yet) are added manually here, e.g.:
+--   insert into public.entitlements (email, product, source)
+--   values ('member@example.com', 'vip', 'manual');
+-- ---------------------------------------------------------------------
+create table if not exists public.entitlements (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  product text not null check (product in ('indicator', 'vip')),
+  source text not null default 'manual' check (source in ('manual', 'stripe')),
+  granted_at timestamptz not null default now(),
+  unique (email, product)
+);
+
+alter table public.entitlements enable row level security;
+
+create policy "Members can view their own entitlements" on public.entitlements
+  for select using (lower(email) = lower(auth.jwt() ->> 'email'));
+-- No insert/update/delete policy — only the service role (the Stripe
+-- webhook function, or you via the Table Editor) can write to this table.

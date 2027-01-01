@@ -112,14 +112,22 @@ export function Footer() {
               </Link>
             ))}
           </div>
-          <Link
-            href={links.affiliateApplication}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-mono text-xs uppercase tracking-wide text-ink-faint transition-colors hover:text-gold"
-          >
-            Become An Affiliate
-          </Link>
+          <div className="flex items-center gap-5">
+            <Link
+              href="/dashboard"
+              className="font-mono text-xs uppercase tracking-wide text-ink-faint transition-colors hover:text-gold"
+            >
+              Member Login
+            </Link>
+            <Link
+              href={links.affiliateApplication}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-xs uppercase tracking-wide text-ink-faint transition-colors hover:text-gold"
+            >
+              Become An Affiliate
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

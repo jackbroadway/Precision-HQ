@@ -43,7 +43,7 @@ export function LoginScreen() {
     <div className="flex min-h-screen items-center justify-center bg-background px-5">
       <div className="w-full max-w-sm">
         <p className="text-center font-mono text-xs uppercase tracking-wide text-gold">
-          Precision HQ Journal
+          Precision HQ Members
         </p>
         <h1 className="mt-3 text-center font-heading text-2xl uppercase tracking-wide text-ink">
           {stage === "email" ? "Member Sign In" : "Enter Your Code"}
