@@ -221,7 +221,7 @@ export default function DashboardPage() {
               included={[
                 "Invite-only TradingView script",
                 "Built around our high-to-low method",
-                "Works on Gold, EURUSD & GBPUSD",
+                "Works on every pair, spotting key high probability zones — we focus on XAUUSD, GBPUSD, EURUSD, BTCUSD & USTEC100",
               ]}
               status={checkingAccess ? undefined : hasIndicator ? "active" : "inactive"}
               cta={
