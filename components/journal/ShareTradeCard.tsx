@@ -154,6 +154,18 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, Props>(
           })}{" "}
           &middot; precisionhq.io
         </div>
+        <div
+          style={{
+            marginTop: 10,
+            fontFamily: "var(--font-mono, monospace)",
+            fontSize: 10,
+            letterSpacing: 1,
+            textTransform: "uppercase",
+            color: "#423E34",
+          }}
+        >
+          Educational only, not financial advice
+        </div>
       </div>
     );
   },
