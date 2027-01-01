@@ -2,49 +2,108 @@
 
 import { useState, type FormEvent } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { links } from "@/lib/config";
+import { sendLoginCode, verifyLoginCode } from "@/lib/supabase/auth";
 
 export function EmailCapture() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
-    "idle"
-  );
+  const [code, setCode] = useState("");
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "code" | "verifying" | "error"
+  >("idle");
+  const [error, setError] = useState("");
 
-  async function handleSubmit(e: FormEvent) {
+  // Records the lead in Netlify Forms (for your own records/export) without
+  // blocking the real signup below — if this fails, the member still gets
+  // signed in, they just won't show up in the Netlify Forms list.
+  function recordLead(value: string) {
+    fetch("/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        "form-name": "homepage-lead",
+        email: value,
+      }).toString(),
+    }).catch(() => {});
+  }
+
+  async function handleSendCode(e: FormEvent) {
     e.preventDefault();
     if (!email.trim()) return;
     setStatus("sending");
+    setError("");
 
-    try {
-      const res = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          "form-name": "homepage-lead",
-          email: email.trim(),
-        }).toString(),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      trackEvent("Homepage Email Capture", {});
-      setStatus("sent");
-    } catch {
+    recordLead(email.trim());
+    const { error } = await sendLoginCode(email.trim());
+    if (error) {
+      setError(error.message);
       setStatus("error");
+      return;
     }
+    trackEvent("Homepage Email Capture", {});
+    setStatus("code");
   }
 
-  if (status === "sent") {
+  async function handleVerifyCode(e: FormEvent) {
+    e.preventDefault();
+    if (!code.trim()) return;
+    setStatus("verifying");
+    setError("");
+
+    const { error } = await verifyLoginCode(email.trim(), code.trim());
+    if (error) {
+      setError(error.message);
+      setStatus("code");
+      return;
+    }
+    // Signed in — drop them straight into the members dashboard rather
+    // than a "join the free channel" page.
+    window.location.href = "/dashboard";
+  }
+
+  if (status === "code" || status === "verifying") {
     return (
-      <div className="mx-auto max-w-md text-center">
-        <p className="font-body text-sm text-gold">
-          Got it. Now join the free Telegram to get today&rsquo;s trade
-          ideas.
-        </p>
-        <a
-          href={links.joinFree}
-          className="mt-4 inline-flex min-h-[48px] items-center justify-center rounded-full bg-gold px-7 font-heading text-sm uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+      <div className="mx-auto w-full max-w-md">
+        <form
+          onSubmit={handleVerifyCode}
+          className="flex w-full items-center rounded-full border border-border-strong bg-transparent p-1.5 pl-5"
         >
-          Join Free Academy
-        </a>
+          <input
+            type="text"
+            inputMode="numeric"
+            required
+            autoFocus
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="Enter your 6-digit code"
+            className="min-h-[40px] w-full min-w-0 flex-1 bg-transparent font-body text-sm tracking-[0.2em] text-ink placeholder:tracking-normal placeholder:text-ink-faint focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={status === "verifying"}
+            className="flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full btn-gold-glow px-5 font-heading text-sm normal-case tracking-normal text-background transition-all hover:opacity-90 disabled:opacity-60"
+          >
+            {status === "verifying" ? "Checking..." : "Sign In"}
+          </button>
+        </form>
+        <p className="mt-2 text-center font-body text-xs text-ink-faint">
+          Sent a code to {email}.{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("idle");
+              setCode("");
+              setError("");
+            }}
+            className="underline transition-colors hover:text-gold"
+          >
+            Use a different email
+          </button>
+        </p>
+        {error && (
+          <p className="mt-2 text-center font-body text-xs text-danger">
+            {error}
+          </p>
+        )}
       </div>
     );
   }
@@ -52,7 +111,7 @@ export function EmailCapture() {
   return (
     <>
       <form
-        onSubmit={handleSubmit}
+        onSubmit={handleSendCode}
         className="mx-auto flex w-full max-w-md items-center rounded-full border border-border-strong bg-transparent p-1.5 pl-5"
       >
         <input
@@ -89,8 +148,7 @@ export function EmailCapture() {
 
       {status === "error" && (
         <p className="mt-2 text-center font-body text-xs text-danger">
-          Something went wrong — try again, or message us on Telegram
-          directly.
+          {error || "Something went wrong — try again."}
         </p>
       )}
 
