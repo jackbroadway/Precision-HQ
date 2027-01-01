@@ -66,7 +66,7 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
 
           <div
             className={`flex flex-col items-center px-4 pb-8 text-center sm:pb-12 ${
-              embedded ? "pt-16 sm:pt-36 lg:pt-40" : "pt-10 sm:pt-16"
+              embedded ? "pt-16 sm:pt-36 lg:pt-28" : "pt-10 sm:pt-16"
             }`}
           >
             <Image
@@ -74,7 +74,7 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
               alt="Precision HQ"
               width={1013}
               height={251}
-              className="h-10 w-auto sm:h-12"
+              className="h-10 w-auto sm:h-12 lg:hidden"
               priority
             />
 
