@@ -25,6 +25,9 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
   const [shareScreenshotUrl, setShareScreenshotUrl] = useState<string | null>(null);
+  const [shareScreenshotOrientation, setShareScreenshotOrientation] = useState<
+    "portrait" | "landscape" | null
+  >(null);
   const [screenshotLoading, setScreenshotLoading] = useState(
     Boolean(trade.screenshot_path),
   );
@@ -51,7 +54,23 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
             reader.onerror = () => reject(reader.error);
             reader.readAsDataURL(blob);
           });
-          if (!cancelled) setShareScreenshotUrl(dataUrl);
+          if (!cancelled) {
+            setShareScreenshotUrl(dataUrl);
+            const orientation = await new Promise<"portrait" | "landscape">(
+              (resolve) => {
+                const probe = new Image();
+                probe.onload = () =>
+                  resolve(
+                    probe.naturalHeight > probe.naturalWidth
+                      ? "portrait"
+                      : "landscape",
+                  );
+                probe.onerror = () => resolve("landscape");
+                probe.src = dataUrl;
+              },
+            );
+            if (!cancelled) setShareScreenshotOrientation(orientation);
+          }
         } catch {
           // Couldn't load it for embedding - share without it instead
           // of leaving a blank gap on the card.
@@ -213,6 +232,7 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
               <ShareTradeCard
                 trade={trade}
                 screenshotUrl={shareScreenshotUrl}
+                screenshotOrientation={shareScreenshotOrientation}
                 ref={cardRef}
               />
             </div>

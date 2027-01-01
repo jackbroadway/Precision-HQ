@@ -5,10 +5,14 @@ import type { Trade } from "@/lib/supabase/types";
 type Props = {
   trade: Trade;
   screenshotUrl?: string | null;
+  screenshotOrientation?: "portrait" | "landscape" | null;
 };
 
 export const ShareTradeCard = forwardRef<HTMLDivElement, Props>(
-  function ShareTradeCard({ trade, screenshotUrl }, ref) {
+  function ShareTradeCard(
+    { trade, screenshotUrl, screenshotOrientation },
+    ref,
+  ) {
     const isWin = trade.result_value > 0;
     const isFlat = trade.result_value === 0;
     const resultColor = isFlat
@@ -17,13 +21,19 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, Props>(
         ? "#3FAE6B"
         : "#D6584F";
     const hasScreenshot = Boolean(screenshotUrl);
+    const isPortrait = hasScreenshot && screenshotOrientation === "portrait";
+
+    const screenshotBox = isPortrait
+      ? { width: 460, height: 818 }
+      : { width: 700, height: 320 };
+    const cardHeight = isPortrait ? 1250 : 900;
 
     return (
       <div
         ref={ref}
         style={{
           width: 900,
-          height: 900,
+          height: cardHeight,
           background:
             "radial-gradient(ellipse 1000px 900px at 85% -10%, rgba(201,160,106,0.25) 0%, rgba(10,8,0,0) 60%), linear-gradient(160deg, #0A0800 0%, #17110a 100%)",
           display: "flex",
@@ -74,8 +84,8 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, Props>(
             alt=""
             style={{
               marginTop: 24,
-              width: 700,
-              height: 320,
+              width: screenshotBox.width,
+              height: screenshotBox.height,
               borderRadius: 12,
               border: "1px solid rgba(201,160,106,0.35)",
               objectFit: "cover",
@@ -87,7 +97,7 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, Props>(
           style={{
             marginTop: hasScreenshot ? 24 : 36,
             fontFamily: "var(--font-heading, sans-serif)",
-            fontSize: hasScreenshot ? 64 : 88,
+            fontSize: hasScreenshot ? (isPortrait ? 56 : 64) : 88,
             fontWeight: 700,
             color: resultColor,
             lineHeight: 1,
