@@ -7,6 +7,7 @@ import { Sidebar, type TopicKey } from "@/components/dashboard/Sidebar";
 import { TopicCard } from "@/components/dashboard/TopicCard";
 import { NamePrompt } from "@/components/dashboard/NamePrompt";
 import { EconomicCalendar } from "@/components/dashboard/EconomicCalendar";
+import { DailyChecklist } from "@/components/dashboard/DailyChecklist";
 import { getMyEntitlements } from "@/lib/supabase/entitlements";
 import { getMyName } from "@/lib/supabase/profile";
 import { links, indicatorPrice } from "@/lib/config";
@@ -108,6 +109,7 @@ export default function DashboardPage() {
                 today&rsquo;s trades.
               </p>
               <EconomicCalendar />
+              <DailyChecklist />
             </div>
           )}
 
