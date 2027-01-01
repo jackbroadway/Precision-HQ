@@ -74,7 +74,7 @@ export function EmailCapture() {
             autoFocus
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            placeholder="Enter your 6-digit code"
+            placeholder="Enter your 8-digit code"
             className="min-h-[40px] w-full min-w-0 flex-1 bg-transparent font-body text-sm tracking-[0.2em] text-ink placeholder:tracking-normal placeholder:text-ink-faint focus:outline-none"
           />
           <button

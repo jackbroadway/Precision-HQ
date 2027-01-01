@@ -1,7 +1,7 @@
 import { supabase } from "./client";
 
 /**
- * Sends a 6-digit one-time code to the given email. Works for both a
+ * Sends an 8-digit one-time code to the given email. Works for both a
  * first-time signup and a returning member's login — there are no
  * passwords anywhere in this app. Whether the account actually gets
  * created is decided server-side by the "Before User Created" Auth Hook

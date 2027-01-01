@@ -81,7 +81,7 @@ export function LoginScreen() {
         ) : (
           <form onSubmit={handleVerifyCode} className="mt-8">
             <p className="font-body text-sm text-ink-muted">
-              We sent a 6-digit code to <span className="text-ink">{email}</span>.
+              We sent an 8-digit code to <span className="text-ink">{email}</span>.
             </p>
             <label className="mt-6 block font-mono text-xs uppercase tracking-wide text-ink-faint">
               Code
@@ -93,7 +93,7 @@ export function LoginScreen() {
               autoFocus
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="123456"
+              placeholder="12345678"
               className="mt-2 w-full rounded-sm border border-border-strong bg-transparent px-4 py-3 text-center font-mono text-lg tracking-[0.3em] text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
             />
             {error && (
