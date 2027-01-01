@@ -1,6 +1,7 @@
+import Image from "next/image";
 import { PillNavbar } from "./PillNavbar";
-import { Button } from "../ui/Button";
 import { HeroProofStrip } from "../HeroProofStrip";
+import { EmailCapture } from "../EmailCapture";
 import { VSL } from "../VSL";
 import { links, media } from "@/lib/config";
 
@@ -64,45 +65,37 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
               embedded ? "pt-16 sm:pt-36 lg:pt-40" : "pt-10 sm:pt-16"
             }`}
           >
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-gold">
-              Patience Is Precision
-            </p>
+            <Image
+              src="/brand/logo.png"
+              alt="Precision HQ"
+              width={1013}
+              height={251}
+              className="h-10 w-auto sm:h-12"
+              priority
+            />
 
-            <h1 className="mt-2 max-w-2xl text-h1 font-semibold normal-case tracking-normal text-ink sm:mt-3">
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-dim/40 bg-gold/5 px-4 py-1.5 font-mono text-xs uppercase tracking-wide text-gold">
+              Start Your Journey With Precision HQ
+            </span>
+
+            <h1 className="mt-4 max-w-2xl text-h1 font-semibold normal-case tracking-normal text-ink">
               Learn To Trade <span className="text-gold-underline text-gold">With Precision</span>
             </h1>
 
-            <div className="mt-4 w-full px-2 sm:mt-8">
-              <VSL />
-            </div>
-
-            <p className="mt-3 max-w-md font-heading text-base font-medium normal-case text-ink-muted sm:mt-6 sm:text-lg">
+            <p className="mt-3 max-w-md font-heading text-base font-medium normal-case text-ink-muted sm:text-lg">
               Trade ideas sent daily.
             </p>
 
-            <div className="mt-4 sm:mt-8">
-              <Button
-                href={links.joinFree}
-                variant="primary"
-                className="gap-3 bg-gradient-to-r from-gold to-gold-bright hover:opacity-90"
-              >
-                Join Free Academy
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </Button>
-              <p className="mt-2 max-w-xs font-body text-sm text-ink-muted">
-                Free access. Takes less than a minute.
-              </p>
+            <div className="mt-6 w-full">
+              <EmailCapture />
+            </div>
+
+            <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-gold-dim/40 bg-gold/5 px-4 py-1.5 font-mono text-xs uppercase tracking-wide text-gold">
+              Trusted By 200+ Active Traders
+            </span>
+
+            <div className="mt-6 w-full px-2 sm:mt-8">
+              <VSL />
             </div>
 
             <div className="mt-4 flex flex-col items-center gap-2 sm:mt-8">

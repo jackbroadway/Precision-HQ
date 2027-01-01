@@ -1,5 +1,6 @@
 import { Nav } from "@/components/Nav";
 import { VideoHero } from "@/components/preview/VideoHero";
+import { CoreInstruments } from "@/components/CoreInstruments";
 import { Problem } from "@/components/Problem";
 import { Method } from "@/components/Method";
 import { Indicator } from "@/components/Indicator";
@@ -24,6 +25,7 @@ export default function Home() {
       <Nav />
       <main>
         <VideoHero embedded />
+        <CoreInstruments />
         <Testimonials />
         <Problem />
         <Method />

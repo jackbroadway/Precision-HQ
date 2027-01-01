@@ -1,0 +1,93 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { trackEvent } from "@/lib/analytics";
+import { links } from "@/lib/config";
+
+export function EmailCapture() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle"
+  );
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setStatus("sending");
+
+    try {
+      const res = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          "form-name": "homepage-lead",
+          email: email.trim(),
+        }).toString(),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      trackEvent("Homepage Email Capture", {});
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  if (status === "sent") {
+    return (
+      <div className="mx-auto max-w-md text-center">
+        <p className="font-body text-sm text-gold">
+          Got it. Now join the free Telegram to get today&rsquo;s trade
+          ideas.
+        </p>
+        <a
+          href={links.joinFree}
+          className="mt-4 inline-flex min-h-[48px] items-center justify-center rounded-full bg-gold px-7 font-heading text-sm uppercase tracking-wide text-background transition-colors hover:bg-gold-bright"
+        >
+          Join Free Academy
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <form
+        onSubmit={handleSubmit}
+        className="mx-auto flex w-full max-w-md flex-col gap-2.5 sm:flex-row"
+      >
+        <input
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Enter your email here"
+          className="min-h-[48px] w-full flex-1 rounded-full border border-border-strong bg-transparent px-5 font-body text-sm text-ink placeholder:text-ink-faint focus:border-gold focus:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={status === "sending"}
+          className="min-h-[48px] shrink-0 rounded-full bg-gold px-6 font-heading text-sm uppercase tracking-wide text-background transition-colors hover:bg-gold-bright disabled:opacity-60"
+        >
+          {status === "sending" ? "Sending..." : "Get Started"}
+        </button>
+      </form>
+
+      {status === "error" && (
+        <p className="mt-2 text-center font-body text-xs text-danger">
+          Something went wrong — try again, or message us on Telegram
+          directly.
+        </p>
+      )}
+
+      {/* Netlify's build-time form parser scans the static HTML for a form
+          with data-netlify, not the component above (which submits by
+          fetch, not a native form POST). This mirrors the field so Netlify
+          registers it — same pattern as the mentorship application form. */}
+      <form name="homepage-lead" data-netlify="true" hidden>
+        <input type="hidden" name="form-name" value="homepage-lead" />
+        <input name="email" />
+      </form>
+    </>
+  );
+}
