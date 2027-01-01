@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  :where(button:not(:disabled)) {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    scrollbar-color: #9c7b47 #0a0800;
+    scrollbar-width: thin;
+    /* Offsets anchor-link jumps (#method, #offers, #jack, etc.) so the
+       fixed Nav bar doesn't cover the top of the target section. */
+    scroll-padding-top: 88px;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      scroll-padding-top: 104px;
+    }
+  }
+
+  body {
+    @apply bg-background text-ink font-body antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0a0800;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #9c7b47;
+    border-radius: 999px;
+    border: 2px solid #0a0800;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #c9a06a;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading normal-case tracking-normal;
+  }
+
+  ::selection {
+    background: rgba(201, 160, 106, 0.32);
+    color: #f3f1e8;
+  }
+}
+
+@layer utilities {
+  .container-px {
+    @apply mx-auto w-full max-w-container px-5 sm:px-8 lg:px-10;
+  }
+
+  .section-y {
+    @apply py-12 sm:py-16 lg:py-20;
+  }
+
+  .text-gold-underline {
+    position: relative;
+    display: inline-block;
+  }
+
+  .text-gold-underline::after {
+    content: "";
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    bottom: -0.08em;
+    height: 0.06em;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #c9a06a 15%,
+      #dec08a 50%,
+      #c9a06a 85%,
+      transparent
+    );
+    border-radius: 999px;
+  }
+
+  /* Gold fading into white, left to right — matches the reference
+     headline, where "With Expert" starts gold and "Mentorship" ends
+     white rather than staying a single solid colour. */
+  .text-gold-fade {
+    background: linear-gradient(90deg, #c9a06a 0%, #dec08a 35%, #f3f1e8 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Glossy button fill + bloom, sampled from the reference: a soft
+     highlight above centre fading to a darker edge (not a flat
+     left-to-right gradient), plus a big soft warm halo bleeding well
+     past the button edges, not a tight drop shadow. Used on every
+     primary button instead of bg-gold; the glow is baked in here so
+     every button gets the same bloom without repeating shadow utility
+     classes everywhere. */
+  .btn-gold-glow {
+    background: radial-gradient(
+      ellipse at 50% 20%,
+      #e8c99a 0%,
+      #dec08a 30%,
+      #c9a06a 65%,
+      #9c7b47 100%
+    );
+    box-shadow: 0 0 70px 8px rgba(201, 160, 106, 0.55);
+    transition: box-shadow 0.2s ease;
+  }
+  .btn-gold-glow:hover {
+    box-shadow: 0 0 90px 12px rgba(201, 160, 106, 0.75);
+  }
+
+  /* Hides the scrollbar on a horizontally-scrollable row (e.g. the
+     member video carousel on mobile) without removing scroll itself. */
+  .scrollbar-hide {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.25s ease-out;
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .noise-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
