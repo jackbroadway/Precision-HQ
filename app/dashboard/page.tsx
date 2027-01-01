@@ -219,10 +219,10 @@ export default function DashboardPage() {
               icon="indicator"
               badge="Invite-Only"
               title="Precision Sniper Indicator"
-              description="Our invite-only TradingView indicator, built around the high-to-low method taught across Precision HQ."
+              description="Our invite-only TradingView indicator, built around the Precision Sniper model taught across Precision HQ."
               included={[
                 "Invite-only TradingView script",
-                "Built around our high-to-low method",
+                "Built around the Precision Sniper model",
                 "Works on every pair, spotting key high probability zones, with a focus on XAUUSD, GBPUSD, EURUSD, BTCUSD & USTEC100",
               ]}
               status={checkingAccess ? undefined : hasIndicator ? "active" : "inactive"}
@@ -253,9 +253,9 @@ export default function DashboardPage() {
               icon="course"
               badge="Self-Paced"
               title="Trading Course"
-              description="A structured, self-paced course teaching our exact high-to-low method from the ground up. Currently in production."
+              description="A structured course that teaches the Precision Sniper model from the ground up, at your own pace. Currently in production."
               included={[
-                "Step-by-step video lessons on our high-to-low method",
+                "Clear video lessons on the Precision Sniper model",
                 "Real trade breakdowns & worked examples",
                 "Learn at your own pace, revisit anytime",
               ]}

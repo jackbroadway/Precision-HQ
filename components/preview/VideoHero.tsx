@@ -101,8 +101,9 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
 
             <p className="mt-3 max-w-md font-body text-base font-normal normal-case text-ink-muted sm:text-lg">
               Get instant access to your own free client dashboard: a daily
-              pre-trade checklist, a live economic calendar and a private
-              trade journal, built to keep you consistent from day one.
+              checklist to run before every trade, a live economic calendar
+              and a private trade journal, built to keep you consistent from
+              day one.
             </p>
 
             <div className="mt-6 w-full">
