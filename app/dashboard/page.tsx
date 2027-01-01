@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useSession } from "@/lib/supabase/useSession";
 import { LoginScreen } from "@/components/journal/LoginScreen";
+import { Sidebar } from "@/components/dashboard/Sidebar";
 import { getMyEntitlements } from "@/lib/supabase/entitlements";
 import { signOut } from "@/lib/supabase/auth";
 import { links, indicatorPrice } from "@/lib/config";
@@ -14,6 +15,7 @@ export default function DashboardPage() {
   const [hasVip, setHasVip] = useState(false);
   const [hasJournal, setHasJournal] = useState(false);
   const [checkingAccess, setCheckingAccess] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!session) return;
@@ -23,6 +25,12 @@ export default function DashboardPage() {
       setHasJournal(entitlements.some((e) => e.product === "journal"));
       setCheckingAccess(false);
     });
+    fetch("/.netlify/functions/whoami", {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    })
+      .then((res) => (res.ok ? res.json() : { isAdmin: false }))
+      .then((data) => setIsAdmin(!!data.isAdmin))
+      .catch(() => setIsAdmin(false));
   }, [session]);
 
   if (loading) {
@@ -38,32 +46,40 @@ export default function DashboardPage() {
   if (!session) return <LoginScreen />;
 
   return (
-    <div className="min-h-screen bg-background px-5 pb-16 pt-10">
-      <div className="mx-auto max-w-2xl">
-        <div className="flex items-center justify-between">
-          <Image
-            src="/brand/logo.png"
-            alt="Precision HQ"
-            width={1013}
-            height={251}
-            className="h-8 w-auto"
-          />
-          <button
-            onClick={() => signOut()}
-            className="font-mono text-xs uppercase tracking-wide text-ink-faint transition-colors hover:text-gold"
-          >
-            Sign Out
-          </button>
-        </div>
+    <div className="flex min-h-screen bg-background">
+      <Sidebar
+        hasIndicator={hasIndicator}
+        hasVip={hasVip}
+        hasJournal={hasJournal}
+        isAdmin={isAdmin}
+      />
 
-        <h1 className="mt-8 font-heading text-2xl uppercase tracking-wide text-ink">
-          Member Dashboard
-        </h1>
-        <p className="mt-1 font-body text-sm text-ink-muted">
-          Everything you have access to, in one place.
-        </p>
+      <div className="min-w-0 flex-1 px-5 pb-16 pt-10">
+        <div className="mx-auto max-w-2xl">
+          <div className="flex items-center justify-between md:hidden">
+            <Image
+              src="/brand/logo.png"
+              alt="Precision HQ"
+              width={1013}
+              height={251}
+              className="h-8 w-auto"
+            />
+            <button
+              onClick={() => signOut()}
+              className="font-mono text-xs uppercase tracking-wide text-ink-faint transition-colors hover:text-gold"
+            >
+              Sign Out
+            </button>
+          </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <h1 className="mt-8 font-heading text-2xl uppercase tracking-wide text-ink md:mt-0">
+            Member Dashboard
+          </h1>
+          <p className="mt-1 font-body text-sm text-ink-muted">
+            Everything you have access to, in one place.
+          </p>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <Tile
             title="Free Channel"
             description="Daily trade ideas and community updates."
@@ -93,6 +109,7 @@ export default function DashboardPage() {
           </Tile>
 
           <Tile
+            id="indicator"
             title="Precision Sniper Indicator"
             description="Invite-only TradingView indicator."
             active={hasIndicator}
@@ -118,6 +135,7 @@ export default function DashboardPage() {
           </Tile>
 
           <Tile
+            id="vip"
             title="VIP Access"
             description="Our highest tier of daily signals and support."
             active={hasVip}
@@ -151,6 +169,7 @@ export default function DashboardPage() {
           </Tile>
 
           <Tile
+            id="course"
             title="Trading Course"
             description="Step-by-step lessons on our strategy."
             comingSoon
@@ -183,6 +202,7 @@ export default function DashboardPage() {
               </p>
             )}
           </Tile>
+          </div>
         </div>
       </div>
     </div>
@@ -190,6 +210,7 @@ export default function DashboardPage() {
 }
 
 function Tile({
+  id,
   title,
   description,
   active,
@@ -197,6 +218,7 @@ function Tile({
   loading,
   children,
 }: {
+  id?: string;
   title: string;
   description: string;
   active?: boolean;
@@ -206,7 +228,8 @@ function Tile({
 }) {
   return (
     <div
-      className={`rounded-lg border border-border bg-surface p-5 ${comingSoon ? "opacity-60" : ""}`}
+      id={id}
+      className={`scroll-mt-6 rounded-lg border border-border bg-surface p-5 ${comingSoon ? "opacity-60" : ""}`}
     >
       <div className="flex items-start justify-between gap-2">
         <h2 className="font-heading text-sm normal-case tracking-normal text-ink">
