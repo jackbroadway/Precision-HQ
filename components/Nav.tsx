@@ -60,7 +60,7 @@ export function Nav({ withBanner = false }: { withBanner?: boolean }) {
             width={1013}
             height={251}
             priority
-            className="h-8 w-auto sm:h-10"
+            className="h-10 w-auto sm:h-12"
           />
         </Link>
 

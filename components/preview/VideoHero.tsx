@@ -74,7 +74,7 @@ export function VideoHero({ embedded = false }: VideoHeroProps) {
               alt="Precision HQ"
               width={1013}
               height={251}
-              className="h-10 w-auto sm:h-12 lg:hidden"
+              className={embedded ? "hidden" : "h-10 w-auto sm:h-12"}
               priority
             />
 
