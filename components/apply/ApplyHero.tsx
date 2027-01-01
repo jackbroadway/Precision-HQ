@@ -7,7 +7,7 @@ export function ApplyHero() {
     <section className="container-px pb-12 pt-40 sm:pb-16 sm:pt-48 lg:pb-20">
       <div className="mx-auto max-w-2xl text-center">
         <Reveal>
-          <Eyebrow>1:1 Mentorship — Precision HQ</Eyebrow>
+          <Eyebrow>1:1 Mentorship | Precision HQ</Eyebrow>
         </Reveal>
         <Reveal delay={0.08}>
           <h1 className="mt-4 text-h1 text-ink">

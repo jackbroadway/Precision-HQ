@@ -148,7 +148,7 @@ export function EmailCapture() {
 
       {status === "error" && (
         <p className="mt-2 text-center font-body text-xs text-danger">
-          {error || "Something went wrong — try again."}
+          {error || "Something went wrong. Try again."}
         </p>
       )}
 

@@ -6,7 +6,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { links } from "@/lib/config";
 
 export const metadata = {
-  title: "Indicator Access — Precision HQ",
+  title: "Indicator Access | Precision HQ",
   description: "Payment received for Precision HQ Sniper. Here's what happens next.",
 };
 

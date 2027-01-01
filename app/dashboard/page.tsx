@@ -99,7 +99,7 @@ export default function DashboardPage() {
               </h1>
               {name && (
                 <p className="mt-4 font-heading text-lg text-ink">
-                  Hey, {name.split(" ")[0]} — good to have you here.
+                  Hey, {name.split(" ")[0]}, good to have you here.
                 </p>
               )}
               <p className="mt-2 font-body text-sm text-ink-muted">
@@ -193,9 +193,9 @@ export default function DashboardPage() {
                     </a>
                   ) : (
                     <p className="text-center font-body text-sm text-ink-muted">
-                      Access active —{" "}
+                      Access active.{" "}
                       <a href={links.vipEliteInterest} className="text-gold underline">
-                        message us
+                        Message us
                       </a>{" "}
                       for your invite link.
                     </p>
@@ -221,13 +221,13 @@ export default function DashboardPage() {
               included={[
                 "Invite-only TradingView script",
                 "Built around our high-to-low method",
-                "Works on every pair, spotting key high probability zones — we focus on XAUUSD, GBPUSD, EURUSD, BTCUSD & USTEC100",
+                "Works on every pair, spotting key high probability zones, with a focus on XAUUSD, GBPUSD, EURUSD, BTCUSD & USTEC100",
               ]}
               status={checkingAccess ? undefined : hasIndicator ? "active" : "inactive"}
               cta={
                 hasIndicator ? (
                   <p className="text-center font-body text-sm text-ink-muted">
-                    Access active — find it on TradingView under Invite-Only
+                    Access active. Find it on TradingView under Invite-Only
                     Scripts. Wrong username at checkout?{" "}
                     <a href={links.indicatorAccessHelp} className="text-gold underline">
                       Message support
@@ -239,7 +239,7 @@ export default function DashboardPage() {
                     href={links.indicatorCheckout}
                     className="inline-flex min-h-[48px] items-center justify-center rounded-full btn-gold-glow px-8 font-heading text-sm normal-case tracking-normal text-background transition-shadow"
                   >
-                    Get Access — {indicatorPrice}
+                    Get Access ({indicatorPrice})
                   </a>
                 )
               }

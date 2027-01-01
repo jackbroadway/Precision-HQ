@@ -1,7 +1,7 @@
 import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
 
 export const metadata = {
-  title: "Risk Disclaimer — Precision HQ",
+  title: "Risk Disclaimer | Precision HQ",
   description: "Important information about the risks of trading before using Precision HQ's products.",
 };
 

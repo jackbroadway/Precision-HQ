@@ -11,7 +11,7 @@ import { ProofLink } from "@/components/apply/ProofLink";
 import { StickyApplyBar } from "@/components/apply/StickyApplyBar";
 
 export const metadata = {
-  title: "1:1 Mentorship — Precision HQ",
+  title: "1:1 Mentorship | Precision HQ",
   description:
     "Apply for Precision HQ's private 1:1 trading mentorship with Jack.",
 };

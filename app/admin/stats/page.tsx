@@ -74,7 +74,7 @@ export default function AdminStatsPage() {
 
         <section className="mt-8">
           <h2 className="font-heading text-sm normal-case tracking-normal text-ink-muted">
-            Traffic — Last 7 Days
+            Traffic (Last 7 Days)
           </h2>
 
           {statsError && (

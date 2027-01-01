@@ -1,7 +1,7 @@
 import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
 
 export const metadata = {
-  title: "Terms & Conditions — Precision HQ",
+  title: "Terms & Conditions | Precision HQ",
   description: "The terms that govern use of Precision HQ's website, community, mentorship and indicator.",
 };
 

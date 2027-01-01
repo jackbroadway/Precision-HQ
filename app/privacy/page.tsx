@@ -1,7 +1,7 @@
 import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
 
 export const metadata = {
-  title: "Privacy Policy — Precision HQ",
+  title: "Privacy Policy | Precision HQ",
   description: "How Precision HQ collects, uses and protects your personal data.",
 };
 

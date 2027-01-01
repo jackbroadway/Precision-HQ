@@ -95,7 +95,7 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
       );
       if (result === "downloaded") {
         setShareMessage(
-          "Image saved to your downloads — attach it in Telegram or wherever you'd like.",
+          "Image saved to your downloads. Attach it in Telegram or wherever you'd like.",
         );
       }
     } catch (err) {

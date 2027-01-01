@@ -72,7 +72,7 @@ export function LiveProfitScroller() {
 
       <p className="container-px mx-auto mt-6 max-w-xl text-center font-mono text-[11px] text-ink-faint">
         Individual results shared by members. Not a guarantee of future
-        performance — trading involves risk of loss.
+        performance. Trading involves risk of loss.
       </p>
     </section>
   );

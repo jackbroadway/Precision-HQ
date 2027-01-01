@@ -80,7 +80,7 @@ export function LoginScreen() {
               {busy ? "Sending..." : "Send Me A Code"}
             </button>
             <p className="mt-4 text-center font-body text-xs text-ink-faint">
-              No password needed — we&apos;ll email you a one-time code.
+              No password needed. We&apos;ll email you a one-time code.
             </p>
           </form>
         ) : (

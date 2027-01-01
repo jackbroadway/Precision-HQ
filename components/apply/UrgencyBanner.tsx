@@ -5,7 +5,7 @@ export function UrgencyBanner() {
         href="#apply-form"
         className="flex h-full items-center justify-center font-heading text-xs uppercase tracking-wide text-background transition-colors hover:bg-gold-bright sm:text-sm"
       >
-        Limited Spots Available — Apply Now
+        Limited Spots Available · Apply Now
       </a>
     </div>
   );

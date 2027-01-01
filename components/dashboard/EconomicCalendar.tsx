@@ -73,7 +73,7 @@ export function EconomicCalendar() {
           {holidays
             .map((h) => `Bank holiday in ${h.country} (${h.name})`)
             .join(" · ")}
-          {events.length === 0 && " — lighter news flow expected today."}
+          {events.length === 0 && ". Lighter news flow expected today."}
         </p>
       )}
 

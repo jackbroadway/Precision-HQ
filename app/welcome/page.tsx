@@ -7,7 +7,7 @@ import { BrokerCard } from "@/components/welcome/BrokerCard";
 import { brokers, links, welcomeChecklist } from "@/lib/config";
 
 export const metadata = {
-  title: "Welcome — Precision HQ",
+  title: "Welcome | Precision HQ",
   description: "One last step to finish setting up your Precision HQ access.",
 };
 

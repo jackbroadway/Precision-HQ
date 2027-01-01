@@ -1,7 +1,7 @@
 import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
 
 export const metadata = {
-  title: "Refund Policy — Precision HQ",
+  title: "Refund Policy | Precision HQ",
   description: "Precision HQ's refund and cancellation policy for VIP, Elite, Mentorship and the Sniper indicator.",
 };
 
