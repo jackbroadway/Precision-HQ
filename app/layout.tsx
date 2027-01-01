@@ -37,6 +37,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title,
   description,
+  appleWebApp: {
+    title: "Precision HQ",
+    statusBarStyle: "black-translucent",
+  },
   openGraph: {
     title,
     description,
