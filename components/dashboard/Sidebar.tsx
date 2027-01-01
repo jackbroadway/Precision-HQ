@@ -175,10 +175,10 @@ export function Sidebar({
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-30 flex min-h-[56px] items-center justify-between border-b border-border bg-background/95 px-5 backdrop-blur-md md:hidden">
+      <header className="fixed inset-x-0 top-0 z-30 grid min-h-[56px] grid-cols-3 items-center border-b border-border bg-background/95 px-5 backdrop-blur-md md:hidden">
         <button
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 text-ink-muted"
+          className="flex items-center gap-2 justify-self-start text-ink-muted"
           aria-label="Open menu"
         >
           <Icon name="menu" className="h-5 w-5" />
@@ -188,11 +188,11 @@ export function Sidebar({
           alt="Precision HQ"
           width={1013}
           height={251}
-          className="h-6 w-auto"
+          className="h-6 w-auto justify-self-center"
         />
         <button
           onClick={() => signOut()}
-          className="font-mono text-[10px] uppercase tracking-wide text-ink-faint transition-colors hover:text-gold"
+          className="font-mono text-[10px] uppercase tracking-wide text-ink-faint justify-self-end transition-colors hover:text-gold"
         >
           Sign Out
         </button>

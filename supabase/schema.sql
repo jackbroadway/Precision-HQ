@@ -419,3 +419,33 @@ alter table public.trades add constraint trades_risk_unit_check
 alter table public.trades drop constraint if exists trades_result_unit_check;
 alter table public.trades add constraint trades_result_unit_check
   check (result_unit in ('r', 'usd', 'gbp'));
+
+-- ---------------------------------------------------------------------
+-- 12. Profiles (just a display name for now, one row per signed-up
+-- member) - run this section on its own.
+--
+-- Signup only ever collects an email (for the one-time code), so there
+-- was nowhere to put a name for the dashboard's "Hey, <name>" greeting.
+-- This is deliberately separate from entitlements/trades since every
+-- signed-up member gets a profile row, not just journal/VIP/indicator
+-- members.
+-- ---------------------------------------------------------------------
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users (id) on delete cascade default auth.uid(),
+  full_name text,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+create policy "Members can view their own profile" on public.profiles
+  for select using (auth.uid() = user_id);
+
+create policy "Members can insert their own profile" on public.profiles
+  for insert with check (auth.uid() = user_id);
+
+create policy "Members can update their own profile" on public.profiles
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.profiles to service_role;

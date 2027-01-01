@@ -5,7 +5,9 @@ import { useSession } from "@/lib/supabase/useSession";
 import { LoginScreen } from "@/components/journal/LoginScreen";
 import { Sidebar, type TopicKey } from "@/components/dashboard/Sidebar";
 import { TopicCard } from "@/components/dashboard/TopicCard";
+import { NamePrompt } from "@/components/dashboard/NamePrompt";
 import { getMyEntitlements } from "@/lib/supabase/entitlements";
+import { getMyName } from "@/lib/supabase/profile";
 import { links, indicatorPrice } from "@/lib/config";
 
 export default function DashboardPage() {
@@ -16,6 +18,8 @@ export default function DashboardPage() {
   const [checkingAccess, setCheckingAccess] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState<TopicKey>("overview");
+  const [name, setName] = useState<string | null>(null);
+  const [askForName, setAskForName] = useState(false);
 
   useEffect(() => {
     if (!session) return;
@@ -31,6 +35,10 @@ export default function DashboardPage() {
       .then((res) => (res.ok ? res.json() : { isAdmin: false }))
       .then((data) => setIsAdmin(!!data.isAdmin))
       .catch(() => setIsAdmin(false));
+    getMyName().then((fullName) => {
+      if (fullName) setName(fullName);
+      else setAskForName(true);
+    });
   }, [session]);
 
   if (loading) {
@@ -47,6 +55,15 @@ export default function DashboardPage() {
 
   return (
     <div className="flex min-h-screen bg-background">
+      {askForName && (
+        <NamePrompt
+          onDone={(fullName) => {
+            setName(fullName);
+            setAskForName(false);
+          }}
+        />
+      )}
+
       <Sidebar
         selectedTopic={selectedTopic}
         onSelectTopic={setSelectedTopic}
@@ -63,9 +80,15 @@ export default function DashboardPage() {
               <h1 className="font-heading text-2xl uppercase tracking-wide text-ink">
                 Client Dashboard
               </h1>
+              {name && (
+                <p className="mt-4 font-heading text-lg text-ink">
+                  Hey, {name.split(" ")[0]} — good to have you here.
+                </p>
+              )}
               <p className="mt-2 font-body text-sm text-ink-muted">
                 Pick something from the sidebar to see what&rsquo;s included
-                and what to do next.
+                and what to do next, or head straight to your journal to log
+                today&rsquo;s trades.
               </p>
             </div>
           )}
