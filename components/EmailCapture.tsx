@@ -67,7 +67,7 @@ export function EmailCapture() {
         <button
           type="submit"
           disabled={status === "sending"}
-          className="flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full btn-gold-glow px-5 font-heading text-sm normal-case tracking-normal text-background shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] transition-all hover:opacity-90 hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)] disabled:opacity-60"
+          className="flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full btn-gold-glow px-5 font-heading text-sm normal-case tracking-normal text-background transition-all hover:opacity-90 disabled:opacity-60"
         >
           {status === "sending" ? "Sending..." : "Get Started"}
           {status !== "sending" && (

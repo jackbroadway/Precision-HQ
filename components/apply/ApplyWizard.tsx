@@ -259,7 +259,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
           <button
             type="button"
             onClick={() => setStage("question")}
-            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-7 py-3 font-heading text-sm normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full btn-gold-glow px-7 py-3 font-heading text-sm normal-case tracking-normal text-background transition-shadow"
           >
             Continue →
           </button>
@@ -313,7 +313,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
                     href: links.mentorshipEnquiry,
                   })
                 }
-                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-7 py-3.5 font-heading text-base normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+                className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full btn-gold-glow px-7 py-3.5 font-heading text-base normal-case tracking-normal text-background transition-shadow"
               >
                 Message Me On Telegram
               </a>
@@ -434,7 +434,7 @@ export function ApplyWizard({ embedded = false }: { embedded?: boolean }) {
             <button
               type="button"
               onClick={() => goNext()}
-              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-7 py-3 font-heading text-sm normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full btn-gold-glow px-7 py-3 font-heading text-sm normal-case tracking-normal text-background transition-shadow"
             >
               OK →
             </button>

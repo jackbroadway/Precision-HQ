@@ -100,17 +100,26 @@
     color: transparent;
   }
 
-  /* Glossy button fill, sampled from the reference: a soft highlight
-     above centre fading to a darker edge, not a flat left-to-right
-     gradient. Used on every primary button instead of bg-gold. */
+  /* Glossy button fill + bloom, sampled from the reference: a soft
+     highlight above centre fading to a darker edge (not a flat
+     left-to-right gradient), plus a big soft warm halo bleeding well
+     past the button edges, not a tight drop shadow. Used on every
+     primary button instead of bg-gold; the glow is baked in here so
+     every button gets the same bloom without repeating shadow utility
+     classes everywhere. */
   .btn-gold-glow {
     background: radial-gradient(
-      ellipse 140% 160% at 50% 20%,
+      ellipse at 50% 20%,
       #e8c99a 0%,
-      #dec08a 35%,
-      #c9a06a 70%,
+      #dec08a 30%,
+      #c9a06a 65%,
       #9c7b47 100%
     );
+    box-shadow: 0 0 70px 8px rgba(201, 160, 106, 0.55);
+    transition: box-shadow 0.2s ease;
+  }
+  .btn-gold-glow:hover {
+    box-shadow: 0 0 90px 12px rgba(201, 160, 106, 0.75);
   }
 
   .noise-overlay {

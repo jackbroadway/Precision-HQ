@@ -56,7 +56,7 @@ export default function JournalLayout({
         </p>
         <a
           href={links.needHelpSetup}
-          className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full btn-gold-glow px-6 font-heading text-sm normal-case tracking-normal text-background shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+          className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full btn-gold-glow px-6 font-heading text-sm normal-case tracking-normal text-background transition-shadow"
         >
           Message Us
         </a>

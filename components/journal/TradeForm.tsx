@@ -272,7 +272,7 @@ export function TradeForm({ trade, onSaved, onCancel }: Props) {
         <button
           type="submit"
           disabled={busy}
-          className="min-h-[48px] flex-1 rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-7 font-heading text-sm normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)] disabled:opacity-60"
+          className="min-h-[48px] flex-1 rounded-full btn-gold-glow px-7 font-heading text-sm normal-case tracking-normal text-background transition-all disabled:opacity-60"
         >
           {busy ? "Saving..." : trade ? "Save Changes" : "Log Trade"}
         </button>

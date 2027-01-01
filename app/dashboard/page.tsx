@@ -73,7 +73,7 @@ export default function DashboardPage() {
               href={links.joinFree}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
             >
               Open Telegram
             </a>
@@ -86,7 +86,7 @@ export default function DashboardPage() {
           >
             <a
               href="/apply"
-              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+              className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
             >
               View &amp; Apply
             </a>
@@ -110,7 +110,7 @@ export default function DashboardPage() {
             ) : (
               <a
                 href={links.indicatorCheckout}
-                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
               >
                 Get Access — {indicatorPrice}
               </a>
@@ -127,7 +127,7 @@ export default function DashboardPage() {
               links.vipPrivateChannel ? (
                 <a
                   href={links.vipPrivateChannel}
-                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+                  className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
                 >
                   Open VIP Channel
                 </a>
@@ -169,7 +169,7 @@ export default function DashboardPage() {
             {hasJournal ? (
               <a
                 href="/journal"
-                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow shadow-[0_0_30px_-8px_rgba(201,160,106,0.65)] px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow hover:shadow-[0_0_40px_-6px_rgba(201,160,106,0.85)]"
+                className="mt-2 inline-flex min-h-[40px] items-center justify-center rounded-full btn-gold-glow px-5 font-heading text-xs normal-case tracking-normal text-background transition-shadow"
               >
                 Open Journal
               </a>
