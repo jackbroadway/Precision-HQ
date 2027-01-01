@@ -43,7 +43,7 @@ export function StatCard({
             Win Rate
           </p>
           <p className="mt-1 font-heading text-xl text-ink sm:text-2xl">
-            {stats.count ? `${stats.winRate.toFixed(0)}%` : "—"}
+            {stats.count ? `${stats.winRate.toFixed(0)}%` : "-"}
           </p>
         </div>
         {rows.map((row, i) => {
@@ -56,7 +56,7 @@ export function StatCard({
                   Avg {label}
                 </p>
                 <p className="mt-1 whitespace-nowrap font-heading text-xl text-ink sm:text-2xl">
-                  {row ? formatAmount(row.avgResult, row.unit) : "—"}
+                  {row ? formatAmount(row.avgResult, row.unit) : "-"}
                 </p>
                 {mixed && row && (
                   <p className="mt-0.5 font-mono text-[10px] text-ink-faint">
@@ -73,7 +73,7 @@ export function StatCard({
                     !row || row.totalResult >= 0 ? "text-gold" : "text-danger"
                   }`}
                 >
-                  {row ? formatAmount(row.totalResult, row.unit, true) : "—"}
+                  {row ? formatAmount(row.totalResult, row.unit, true) : "-"}
                 </p>
               </div>
             </Fragment>

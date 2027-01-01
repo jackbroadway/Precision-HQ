@@ -165,8 +165,8 @@ export function TradeDetailSheet({ trade, onClose, onChanged }: Props) {
               <Field label="Session" value={trade.session} />
               <Field label="Risk" value={formatRisk(trade)} />
               <Field label="Result" value={formatResult(trade)} />
-              <Field label="Setup Tag" value={trade.setup_tag ?? "—"} />
-              <Field label="Emotion" value={trade.emotion ?? "—"} />
+              <Field label="Setup Tag" value={trade.setup_tag ?? "-"} />
+              <Field label="Emotion" value={trade.emotion ?? "-"} />
               <Field
                 label="Followed Plan"
                 value={trade.followed_plan ? "Yes" : "No"}
