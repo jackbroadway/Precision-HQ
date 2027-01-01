@@ -16,14 +16,14 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
       <div
         ref={ref}
         style={{
-          width: 1080,
-          height: 1350,
+          width: 810,
+          height: 1013,
           background: "linear-gradient(180deg, #0A0800 0%, #140F06 100%)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          padding: 80,
+          padding: 60,
           fontFamily: "var(--font-body, sans-serif)",
         }}
       >
@@ -32,14 +32,14 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
           alt="Precision HQ"
           width={360}
           height={89}
-          style={{ width: 300, height: "auto" }}
+          style={{ width: 225, height: "auto" }}
         />
 
         <div
           style={{
-            marginTop: 64,
+            marginTop: 48,
             fontFamily: "var(--font-heading, sans-serif)",
-            fontSize: 56,
+            fontSize: 42,
             letterSpacing: 2,
             textTransform: "uppercase",
             color: "#F2EDE3",
@@ -50,10 +50,10 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
         </div>
         <div
           style={{
-            marginTop: 12,
+            marginTop: 9,
             fontFamily: "var(--font-mono, monospace)",
-            fontSize: 26,
-            letterSpacing: 4,
+            fontSize: 20,
+            letterSpacing: 3,
             textTransform: "uppercase",
             color: trade.direction === "Long" ? "#3FAE6B" : "#D6584F",
           }}
@@ -63,9 +63,9 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
 
         <div
           style={{
-            marginTop: 72,
+            marginTop: 54,
             fontFamily: "var(--font-heading, sans-serif)",
-            fontSize: 140,
+            fontSize: 105,
             fontWeight: 700,
             color: resultColor,
             lineHeight: 1,
@@ -75,9 +75,9 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
         </div>
         <div
           style={{
-            marginTop: 16,
+            marginTop: 12,
             fontFamily: "var(--font-mono, monospace)",
-            fontSize: 22,
+            fontSize: 17,
             letterSpacing: 2,
             textTransform: "uppercase",
             color: "#8A8070",
@@ -89,13 +89,13 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
         {trade.setup_tag && (
           <div
             style={{
-              marginTop: 48,
-              padding: "12px 28px",
+              marginTop: 36,
+              padding: "9px 21px",
               borderRadius: 999,
               border: "1px solid rgba(201,160,106,0.4)",
               background: "rgba(201,160,106,0.08)",
               fontFamily: "var(--font-mono, monospace)",
-              fontSize: 20,
+              fontSize: 15,
               letterSpacing: 1.5,
               textTransform: "uppercase",
               color: "#C9A06A",
@@ -107,9 +107,9 @@ export const ShareTradeCard = forwardRef<HTMLDivElement, { trade: Trade }>(
 
         <div
           style={{
-            marginTop: 96,
+            marginTop: 72,
             fontFamily: "var(--font-mono, monospace)",
-            fontSize: 20,
+            fontSize: 15,
             letterSpacing: 2,
             textTransform: "uppercase",
             color: "#5C5648",
